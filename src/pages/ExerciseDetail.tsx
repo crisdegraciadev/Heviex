@@ -3,12 +3,12 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 import CustomBadge from '@/components/CustomBadge'
 import ExerciseHistory from '@/components/ExerciseHistory'
 import ExerciseInstructions from '@/components/ExerciseInstructions'
+import ExerciseSummary from '@/components/ExerciseSummary'
 import PageHeader from '@/components/PageHeader'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { EQUIPMENT, MUSCLES, useExercises } from '@/exercises'
+import { useExercises } from '@/exercises'
 
-// ponytail: Indicaciones es la pestaña por defecto mientras Resumen e Historial estén vacías
-const DEFAULT_TAB = 'indicaciones'
+const DEFAULT_TAB = 'resumen'
 
 export default function ExerciseDetail() {
   const { id } = useParams()
@@ -30,7 +30,6 @@ export default function ExerciseDetail() {
 
   // Volver a donde venía (lista con sus filtros) o, si se abrió directo, al catálogo
   const back = () => (location.key !== 'default' ? navigate(-1) : navigate('/ejercicios'))
-  const equipment = exercise.equipment && (EQUIPMENT[exercise.equipment] ?? exercise.equipment)
 
   return (
     <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="gap-0">
@@ -38,17 +37,7 @@ export default function ExerciseDetail() {
         className="pb-0" // las pestañas cierran la cabecera; el contenido va pegado a ellas
         onBack={back}
         title={exercise.name}
-        eyebrow={
-          <>
-            <span className="text-primary font-bold">{exercise.primaryMuscles.map((m) => MUSCLES[m] ?? m).join(', ')}</span>
-            {equipment && ` · ${equipment}`}
-            {exercise.custom && (
-              <span className="ml-2 inline-block align-middle">
-                <CustomBadge />
-              </span>
-            )}
-          </>
-        }
+        action={exercise.custom && <CustomBadge />}
       >
         {/* a sangre: la línea y las pestañas van de borde a borde */}
         <TabsList className="-mx-4 w-[calc(100%+2rem)]">
@@ -58,8 +47,8 @@ export default function ExerciseDetail() {
         </TabsList>
       </PageHeader>
 
-      <TabsContent value="resumen" className="pt-6">
-        <p className="text-muted-foreground text-small">Próximamente.</p>
+      <TabsContent value="resumen">
+        <ExerciseSummary exercise={exercise} />
       </TabsContent>
       <TabsContent value="historial">
         <ExerciseHistory exerciseId={exercise.id} />

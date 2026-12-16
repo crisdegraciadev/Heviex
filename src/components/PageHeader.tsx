@@ -29,15 +29,18 @@ export default function PageHeader({
         className,
       )}
     >
-      {onBack && (
-        <Button variant="ghost" size="icon-lg" className="-ml-3" aria-label="Volver" onClick={onBack}>
-          <ChevronLeft className="size-6" />
-        </Button>
-      )}
       <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          {eyebrow && <p className="text-muted-foreground font-mono text-label uppercase">{eyebrow}</p>}
-          <h1 className={onBack ? 'text-title' : 'text-display'}>{title}</h1>
+        {/* en subpáginas el botón de volver va a la izquierda, centrado respecto al título */}
+        <div className="flex min-w-0 items-center">
+          {onBack && (
+            <Button variant="ghost" size="icon-lg" className="-ml-3 shrink-0" aria-label="Volver" onClick={onBack}>
+              <ChevronLeft className="size-6" />
+            </Button>
+          )}
+          <div className="min-w-0">
+            {eyebrow && <p className="text-muted-foreground font-mono text-label uppercase">{eyebrow}</p>}
+            <h1 className={onBack ? 'text-title' : 'text-display'}>{title}</h1>
+          </div>
         </div>
         {action}
       </div>
