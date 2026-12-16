@@ -11,6 +11,15 @@ Toda la UI y el copy en español; comentarios de código en español.
 - Antes de dar algo por hecho: `npm run build && npm run lint` sin errores.
 - El service worker / instalación solo funciona con HTTPS (desplegar `dist/`); por IP local se prueba la UI.
 
+## Git
+
+- Repo: https://github.com/crisdegraciadev/Heviex (rama `main`, SSH con la clave personal).
+- **Mensajes de commit en inglés y semánticos** ([Conventional Commits](https://www.conventionalcommits.org)):
+  `type(scope): summary` en imperativo y minúscula, sin punto final. Tipos: `feat`, `fix`, `refactor`, `style`,
+  `chore`, `docs`, `perf`, `test`, `build`. Scope opcional por área: `exercises`, `workout`, `ui`, `pwa`, `api`…
+  Ej.: `feat(exercises): add custom exercise creation`.
+- El código, comentarios y copy de la app siguen en español; solo los commits van en inglés.
+
 ## Datos y backend
 
 - **Backend mockeado** en `src/api.ts` (localStorage), con firma async idéntica a la futura de Supabase.
