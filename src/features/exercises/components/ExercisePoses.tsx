@@ -1,4 +1,4 @@
-import { imageUrl } from '@/exercises'
+import { imageUrl } from '@/features/exercises/labels'
 import { cn } from '@/lib/utils'
 import type { Exercise } from '@/types'
 

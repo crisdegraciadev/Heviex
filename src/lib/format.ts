@@ -17,10 +17,11 @@ export function formatDuration(ms: number) {
 export const volume = (w: Workout) =>
   w.exercises.flatMap((e) => e.sets).reduce((acc, s) => acc + (s.done ? (s.weight ?? 0) * (s.reps ?? 0) : 0), 0)
 
-export function defaultWorkoutName(date = new Date()) {
-  const h = date.getHours()
-  return h < 12 ? 'Entreno de mañana' : h < 20 ? 'Entreno de tarde' : 'Entreno de noche'
-}
+/** "14 dic 2026" */
+export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** decimales con coma: 82,5 */
+export const formatNumber = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 })
 
 /** minúsculas y sin tildes, para buscar */
 export const normalize = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()

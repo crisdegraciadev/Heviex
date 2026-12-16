@@ -1,5 +1,5 @@
 import { Dumbbell } from 'lucide-react'
-import { imageUrl } from '@/exercises'
+import { imageUrl } from '@/features/exercises/labels'
 import type { Exercise } from '@/types'
 
 // Miniatura en gris; sin foto (p. ej. ejercicios custom) → hueco discontinuo con mancuerna

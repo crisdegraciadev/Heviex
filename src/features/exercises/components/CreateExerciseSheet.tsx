@@ -2,10 +2,10 @@ import { useState } from 'react'
 import BottomSheet from '@/components/BottomSheet'
 import OptionGrid from '@/components/OptionGrid'
 import SectionLabel from '@/components/SectionLabel'
-import { EQUIPMENT_OPTION_GROUPS, MUSCLE_OPTION_GROUPS } from '@/components/exerciseOptions'
+import { EQUIPMENT_OPTION_GROUPS, MUSCLE_OPTION_GROUPS } from '@/features/exercises/components/exerciseOptions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { addCustomExercise } from '@/exercises'
+import { useCreateExercise } from '@/features/exercises/queries'
 import type { Exercise } from '@/types'
 
 export default function CreateExerciseSheet({
@@ -17,6 +17,7 @@ export default function CreateExerciseSheet({
   onOpenChange: (open: boolean) => void
   onCreated: (exercise: Exercise) => void
 }) {
+  const createExercise = useCreateExercise()
   const [name, setName] = useState('')
   const [muscle, setMuscle] = useState<string | null>(null)
   const [equipment, setEquipment] = useState<string | null>(null)
@@ -25,7 +26,7 @@ export default function CreateExerciseSheet({
 
   async function create() {
     if (!muscle) return
-    const exercise = await addCustomExercise({ name, muscle, equipment })
+    const exercise = await createExercise.mutateAsync({ name, muscle, equipment })
     setName('')
     setMuscle(null)
     setEquipment(null)
@@ -43,7 +44,7 @@ export default function CreateExerciseSheet({
           <Button size="lg" variant="secondary" className="flex-1" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button size="lg" className="flex-1" disabled={!valid} onClick={create}>
+          <Button size="lg" className="flex-1" disabled={!valid || createExercise.isPending} onClick={create}>
             Crear
           </Button>
         </>

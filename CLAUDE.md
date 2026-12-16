@@ -20,16 +20,39 @@ Toda la UI y el copy en español; comentarios de código en español.
   Ej.: `feat(exercises): add custom exercise creation`.
 - El código, comentarios y copy de la app siguen en español; solo los commits van en inglés.
 
-## Datos y backend
+## Arquitectura
 
-- **Backend mockeado** en `src/api.ts` (localStorage), con firma async idéntica a la futura de Supabase.
-  Al migrar solo cambia ese archivo; los componentes no tocan `localStorage` ni `fetch` directamente.
-- Entreno en curso: `src/activeWorkout.ts` (solo en el dispositivo, sobrevive a que iOS cierre la app).
+```
+src/
+  api/                 backend mock (localStorage), firma async = futura de Supabase. ÚNICO sitio que toca storage/fetch
+    storage.ts         readJson/writeJson
+    exercises.ts notes.ts workouts.ts   un archivo por dominio
+  features/<dominio>/  todo lo de una funcionalidad
+    queries.ts         hooks de datos (TanStack Query): claves de caché, consultas y mutaciones con su invalidación
+    labels.ts search.ts …   lógica y textos del dominio
+    components/        componentes del dominio (p. ej. ExerciseRow, ExerciseNotes)
+  pages/               una por ruta; componen features y componentes compartidos
+  components/          compartidos sin dominio (PageHeader, BottomSheet, FilterSheet…) y ui/ (shadcn)
+  lib/                 utilidades: format, navigation, queryClient, useRestoredList, utils (cn)
+  routes.ts            rutas (`paths`); nunca strings de ruta sueltos
+  preload.ts           precarga del arranque · devSeed.ts datos de prueba (solo dev)
+```
+
+- **Flujo de datos:** componente → hook de `features/*/queries.ts` → `src/api/*`. Los componentes nunca importan `@/api`.
+  Al migrar a Supabase solo cambia `src/api/*`. Cada mutación invalida las claves que afecta (p. ej. guardar un entreno
+  invalida `['workouts']` y `['history']`); si devuelve la promesa de invalidación, `mutateAsync` espera al refresco.
+- Lo que el arranque precarga (catálogo) se lee con `useSuspenseQuery` (sin estados de carga); lo demás con `useQuery`.
+- `ErrorBoundary` en `App.tsx`: un fallo de render muestra "Algo ha fallado · Recargar", no pantalla en negro.
+- Nueva funcionalidad = `features/<dominio>/` + funciones en `src/api/<dominio>.ts` + hooks en su `queries.ts` + página + ruta en `routes.ts` + tests.
+
+## Datos
+
+- Entreno en curso: `features/workout/activeWorkout.ts` (solo en el dispositivo, sobrevive a que iOS cierre la app).
 - Catálogo de ejercicios: `public/exercises.json` de **free-exercise-db** (dominio público), fotos servidas
-  desde su repo de GitHub. Nombres e instrucciones en inglés; etiquetas (músculo, equipo, nivel) traducidas en `src/exercises.ts`.
-- Notas personales: lista de notas por ejercicio (`listExerciseNotes`/`saveExerciseNote`/`deleteExerciseNote`). UI en `ExerciseNotes`:
+  desde su repo de GitHub. Nombres e instrucciones en inglés; etiquetas (músculo, equipo) traducidas en `features/exercises/labels.ts`.
+- Notas personales: lista de notas por ejercicio (`api/notes.ts`, hooks `useExerciseNotes`/`useExerciseNoteMutations`). UI en `ExerciseNotes`:
   lista con chincheta (`Pin`) como viñeta, sin separadores, cada nota tocable + "Añadir nota"; crear/editar/eliminar en un `BottomSheet`.
-- **Ejercicios custom**: `createExercise` en `api.ts`, `custom: true` en el tipo. Se marcan con `CustomBadge` ("CUSTOM",
+- **Ejercicios custom**: `createExercise` en `api/exercises.ts` (hook `useCreateExercise`), `custom: true` en el tipo. Se marcan con `CustomBadge` ("CUSTOM",
   no "propio") y sin foto muestran el hueco discontinuo de `ExerciseThumb`.
 - IDs con `uid()` de `src/lib/format.ts` (UUID v4 que funciona sin HTTPS; `crypto.randomUUID` no existe por IP local).
 - `useEffect` siempre con cuerpo entre llaves si no devuelve limpieza: `useEffect(() => { window.scrollTo(0, 0) }, [])`.
@@ -87,7 +110,7 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 | Texto largo | `Textarea` (mismo aspecto que `Input`) |
 | Hoja desde abajo | `BottomSheet` (shadcn Drawer/vaul; `tall`, `header`, `footer` fijo) |
 | Filtro | `FilterSheet`: botón con badge del nº activo → hoja con `OptionGrid`, borrador + "Eliminar filtros"/"Mostrar N resultados". Los filtros activos **no** se listan fuera de la hoja |
-| Elegir entre opciones con icono | `OptionGrid` (simple o múltiple, lo decide `onToggle`); grupos en `components/exerciseOptions.tsx` |
+| Elegir entre opciones con icono | `OptionGrid` (simple o múltiple, lo decide `onToggle`); grupos en `features/exercises/components/exerciseOptions.tsx` |
 | Historial de series | `ExerciseHistory`: línea de tiempo (punto `bg-primary` + línea vertical) por entreno; tabla SERIE · KG · REPS con filas pares en `bg-muted`, mejor serie en el acento |
 | Fila / miniatura de ejercicio | `ExerciseRow`, `ExerciseThumb`, `CustomBadge`, fotos animadas `ExercisePoses` |
 
@@ -95,17 +118,18 @@ Navegación:
 - Los detalles son **páginas con ruta**, no hojas: p. ej. `/ejercicios/:id` (`pages/ExerciseDetail.tsx`, pestañas Resumen · Historial · Indicaciones;
   la pestaña activa va en `?tab=`). Siguen dentro de `TabLayout`, y la pestaña de la barra sigue activa en las subpáginas.
 - Una lista que abre detalles guarda su estado para el "volver": búsqueda y filtros en la URL (`useSearchParams`, con `replace`)
-  y la posición del scroll en `sessionStorage` (ver `pages/Exercises.tsx`). El detalle hace `scrollTo(0, 0)` al entrar.
+  y scroll + primer render parcial con `useRestoredList(clave, altoFila)` (`lib/useRestoredList.ts`): `saveScroll()` antes de
+  navegar y pintar `results.slice(0, limit)`. El detalle hace `scrollTo(0, 0)` al entrar.
 - `BottomSheet` es para acciones y selección (filtros, crear, elegir), no para ver detalle.
-- **Navegar siempre con `navigateWithTransition(dirección, () => navigate(…))`** (`src/lib/navTransition.ts`, View Transitions nativas):
-  `'forward'` al abrir un detalle (entra desde la derecha, 0,25 s), `'back'` al volver, `'tab'` entre pestañas (fundido de
-  0,1 s). La barra de pestañas no se anima (`view-transition-name: tabbar`). Listas largas: filas con
-  `content-visibility: auto` y primer render solo de las filas visibles (el resto tras la animación; ver `pages/Exercises.tsx`). Las animaciones están en `index.css`.
+- **Navegar siempre con `useAppNavigate()`** (`lib/navigation.ts`, View Transitions nativas): `push(paths.x)` al abrir un
+  detalle (entra desde la derecha, 0,25 s), `back(fallback)` al volver, `tab(to)` entre pestañas (fundido de 0,1 s).
+  La barra de pestañas no se anima (`view-transition-name: tabbar`). Listas largas: filas con `content-visibility: auto`.
+  Las animaciones están en `index.css`.
 
 Arranque:
 - `main.tsx` no pinta la app hasta que `preloadApp()` (`src/preload.ts`) tiene catálogo, fuentes, iconos y primeras miniaturas
   (máx. 4 s); mientras, se ve el `#splash` de `index.html` y en iOS la imagen `public/splash-1170x2532.png` (`scripts/splash-png.py`).
-  Así `useExercises()` ya tiene datos en el primer render: nada de "Cargando…" al abrir.
+  Los datos van a la caché de TanStack Query (`ensureQueryData`): `useExercises()` los tiene en el primer render.
 
 Reglas móviles:
 - **Nunca `<select>` nativo ni desplegables**: opciones en `BottomSheet` (`FilterSheet`/`OptionGrid`).

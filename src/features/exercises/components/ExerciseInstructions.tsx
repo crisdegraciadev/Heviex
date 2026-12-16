@@ -1,5 +1,5 @@
-import ExerciseNotes from '@/components/ExerciseNotes'
-import ExercisePoses from '@/components/ExercisePoses'
+import ExerciseNotes from '@/features/exercises/components/ExerciseNotes'
+import ExercisePoses from '@/features/exercises/components/ExercisePoses'
 import SectionLabel from '@/components/SectionLabel'
 import type { Exercise } from '@/types'
 

@@ -1,6 +1,6 @@
-import CustomBadge from '@/components/CustomBadge'
-import ExerciseThumb from '@/components/ExerciseThumb'
-import { EQUIPMENT, MUSCLES } from '@/exercises'
+import CustomBadge from '@/features/exercises/components/CustomBadge'
+import ExerciseThumb from '@/features/exercises/components/ExerciseThumb'
+import { EQUIPMENT, MUSCLES } from '@/features/exercises/labels'
 import type { Exercise } from '@/types'
 
 // Fila de ejercicio para cualquier lista: sin tarjeta, separada por línea fina (la lista pone border-t)

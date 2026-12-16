@@ -1,4 +1,6 @@
-import { EQUIPMENT_ICONS, MUSCLE_ICONS, equipmentIconUrl, imageUrl, loadExercises, muscleIconUrl } from '@/exercises'
+import { exercisesQuery } from '@/features/exercises/queries'
+import { EQUIPMENT_ICONS, MUSCLE_ICONS, equipmentIconUrl, imageUrl, muscleIconUrl } from '@/features/exercises/labels'
+import { queryClient } from '@/lib/queryClient'
 
 const MAX_WAIT = 4000 // con red lenta, se abre igual: lo que falte carga después
 const FIRST_THUMBS = 10 // miniaturas visibles al abrir la lista
@@ -9,7 +11,8 @@ const image = (src: string) => {
   return img.decode()
 }
 
-// Todo lo que la primera pantalla necesita, para abrir sin saltos (como una app nativa)
+// Todo lo que la primera pantalla necesita, para abrir sin saltos (como una app nativa).
+// Los datos van a la caché de TanStack Query: las pantallas los tienen desde el primer render.
 export function preloadApp() {
   const fonts = [
     '400 1em "Plus Jakarta Sans Variable"',
@@ -24,9 +27,11 @@ export function preloadApp() {
       .filter((i) => typeof i === 'string')
       .map(equipmentIconUrl),
   ].map(image)
-  const exercises = loadExercises().then((list) =>
-    Promise.allSettled(list.slice(0, FIRST_THUMBS).flatMap((e) => (e.images[0] ? [image(imageUrl(e.images[0]))] : []))),
-  )
+  const exercises = queryClient
+    .ensureQueryData(exercisesQuery)
+    .then((list) =>
+      Promise.allSettled(list.slice(0, FIRST_THUMBS).flatMap((e) => (e.images[0] ? [image(imageUrl(e.images[0]))] : []))),
+    )
   return Promise.race([Promise.allSettled([...fonts, ...icons, exercises]), new Promise((r) => setTimeout(r, MAX_WAIT))])
 }
 

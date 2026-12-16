@@ -167,7 +167,7 @@ html, body {
 }
 
 /* Alterna las dos fotos del ejercicio (inicio ↔ final) */
-/* Transiciones de navegación (src/lib/navTransition.ts): push/pop como iOS y fundido corto entre pestañas */
+/* Transiciones de navegación (src/lib/navigation.ts): push/pop como iOS y fundido corto entre pestañas */
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation-duration: 0.25s;

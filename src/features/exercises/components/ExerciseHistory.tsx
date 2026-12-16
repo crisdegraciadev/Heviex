@@ -1,15 +1,7 @@
-import { useEffect, useState } from 'react'
-import { listExerciseHistory, type ExerciseHistoryEntry } from '@/api'
+import { useExerciseHistory } from '@/features/exercises/queries'
+import { formatDate, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { WorkoutSet } from '@/types'
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-const fmtNum = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 })
 
 // Mejor serie del entreno (se resalta en el acento): más peso y, a igual peso, más reps
 const bestIndex = (sets: WorkoutSet[]) =>
@@ -23,11 +15,7 @@ const cols = 'grid grid-cols-[1fr_3.5rem_3.5rem] items-baseline gap-x-3'
 
 // Pestaña "Historial": cada entreno con este ejercicio y sus series
 export default function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
-  const [entries, setEntries] = useState<ExerciseHistoryEntry[] | null>(null)
-
-  useEffect(() => {
-    listExerciseHistory(exerciseId).then(setEntries)
-  }, [exerciseId])
+  const { data: entries } = useExerciseHistory(exerciseId)
 
   if (!entries) return null
   if (!entries.length)
@@ -63,7 +51,7 @@ export default function ExerciseHistory({ exerciseId }: { exerciseId: string }) 
                     )}
                   >
                     <span className={cn(i !== best && 'text-muted-foreground')}>{i + 1}</span>
-                    <span className="text-center">{s.weight == null ? '—' : fmtNum(s.weight)}</span>
+                    <span className="text-center">{s.weight == null ? '—' : formatNumber(s.weight)}</span>
                     <span className="text-center">{s.reps ?? '—'}</span>
                   </div>
                 ))}

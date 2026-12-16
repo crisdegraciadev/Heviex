@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import type { OptionGroup } from '@/components/OptionGrid'
-import { EQUIPMENT, EQUIPMENT_ICONS, MUSCLES, MUSCLE_GROUPS, MUSCLE_ICONS, equipmentIconUrl, muscleIconUrl } from '@/exercises'
+import { EQUIPMENT, EQUIPMENT_ICONS, MUSCLES, MUSCLE_GROUPS, MUSCLE_ICONS, equipmentIconUrl, muscleIconUrl } from '@/features/exercises/labels'
 
 const byLabel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label)
 

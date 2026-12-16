@@ -3,15 +3,17 @@ import { Navigate, useNavigate } from 'react-router'
 import { Check, ChevronLeft, Plus, Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import ExerciseRow from '@/components/ExerciseRow'
+import ExerciseRow from '@/features/exercises/components/ExerciseRow'
 import SearchInput from '@/components/SearchInput'
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog'
 import BottomSheet from '@/components/BottomSheet'
-import { saveWorkout } from '@/api'
-import { setActiveWorkout, useActiveWorkout } from '@/activeWorkout'
-import { matchesQuery, useExercises } from '@/exercises'
+import { setActiveWorkout, useActiveWorkout } from '@/features/workout/activeWorkout'
+import { useExercises } from '@/features/exercises/queries'
+import { matchesQuery } from '@/features/exercises/search'
+import { useSaveWorkout } from '@/features/workout/queries'
+import { paths } from '@/routes'
 import { formatDuration, uid, volume } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { Exercise, Workout, WorkoutExercise, WorkoutSet } from '@/types'
@@ -32,13 +34,14 @@ export default function ActiveWorkout() {
   const workout = useActiveWorkout()
   const navigate = useNavigate()
   const now = useNow()
-  const exercises = useExercises() ?? []
+  const exercises = useExercises()
+  const saveWorkout = useSaveWorkout()
   // ponytail: el descanso no se persiste; se pierde al salir de la pantalla. Guardarlo en el store si molesta.
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [finishOpen, setFinishOpen] = useState(false)
 
-  if (!workout) return <Navigate to="/" replace />
+  if (!workout) return <Navigate to={paths.home} replace />
 
   const update = (fn: (w: Workout) => Workout) => setActiveWorkout(fn)
   const updateExercise = (id: string, fn: (e: WorkoutExercise) => WorkoutExercise | null) =>
@@ -64,16 +67,16 @@ export default function ActiveWorkout() {
     const exercises = workout!.exercises
       .map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) }))
       .filter((e) => e.sets.length > 0)
-    await saveWorkout({ ...workout!, exercises, finishedAt: new Date().toISOString() })
+    await saveWorkout.mutateAsync({ ...workout!, exercises, finishedAt: new Date().toISOString() })
     setActiveWorkout(null)
-    navigate('/')
+    navigate(paths.home)
   }
 
   return (
     <div className="mx-auto max-w-lg">
       <header className="bg-background/95 sticky top-0 z-10 border-b px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 backdrop-blur">
         <div className="flex items-center justify-between gap-2">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/')} aria-label="Volver">
+          <Button variant="ghost" size="icon" onClick={() => navigate(paths.home)} aria-label="Volver">
             <ChevronLeft />
           </Button>
           <span className="font-mono text-sm tabular-nums">{formatDuration(now - Date.parse(workout.startedAt))}</span>

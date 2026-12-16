@@ -1,5 +1,5 @@
-import ExercisePoses from '@/components/ExercisePoses'
-import { MUSCLES } from '@/exercises'
+import ExercisePoses from '@/features/exercises/components/ExercisePoses'
+import { MUSCLES } from '@/features/exercises/labels'
 import type { Exercise } from '@/types'
 
 const muscles = (list: string[]) => list.map((m) => MUSCLES[m] ?? m).join(', ')

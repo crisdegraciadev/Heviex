@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react'
 import { Cylinder, Ellipsis, PersonStanding, type LucideIcon } from 'lucide-react'
-import { createExercise, listExercises, type NewExercise } from '@/api'
-import { normalize } from '@/lib/format'
-import type { Exercise } from '@/types'
+
+// Etiquetas en español e iconos de músculos y equipamiento (los datos del catálogo vienen en inglés)
 
 // ponytail: imágenes servidas desde el repo de GitHub; pasarlas a Supabase Storage al migrar
 export const imageUrl = (path: string) =>
@@ -43,34 +41,3 @@ export const MUSCLE_GROUPS: { label: string; muscles: string[] }[] = [
   { label: 'Tren superior', muscles: ['abdominals', 'biceps', 'chest', 'forearms', 'lats', 'lower back', 'middle back', 'neck', 'shoulders', 'traps', 'triceps'] },
   { label: 'Tren inferior', muscles: ['abductors', 'adductors', 'calves', 'glutes', 'hamstrings', 'quadriceps'] },
 ]
-
-export const LEVELS: Record<string, string> = { beginner: 'Principiante', intermediate: 'Intermedio', expert: 'Avanzado' }
-
-// Avisa a los useExercises montados cuando cambia la lista (p. ej. al crear un custom)
-const listeners = new Set<() => void>()
-
-export async function addCustomExercise(input: NewExercise) {
-  const exercise = await createExercise(input)
-  listeners.forEach((l) => l())
-  return exercise
-}
-
-// Última lista cargada: con la precarga del arranque, useExercises la tiene desde el primer render
-let snapshot: Exercise[] | null = null
-export const loadExercises = () => listExercises().then((list) => (snapshot = list))
-
-/** null mientras carga (solo si no se precargó) */
-export function useExercises() {
-  const [list, setList] = useState<Exercise[] | null>(snapshot)
-  useEffect(() => {
-    const load = () => void loadExercises().then(setList, console.error)
-    load()
-    listeners.add(load)
-    return () => void listeners.delete(load)
-  }, [])
-  return list
-}
-
-/** búsqueda por nombre o músculo (en español), sin tildes */
-export const matchesQuery = (e: Exercise, query: string) =>
-  normalize(`${e.name} ${e.primaryMuscles.map((m) => MUSCLES[m]).join(' ')}`).includes(normalize(query))

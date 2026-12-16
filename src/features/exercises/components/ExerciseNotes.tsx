@@ -1,24 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Pin, Plus } from 'lucide-react'
 import BottomSheet from '@/components/BottomSheet'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { deleteExerciseNote, listExerciseNotes, saveExerciseNote } from '@/api'
-import { uid } from '@/lib/format'
+import { useExerciseNoteMutations, useExerciseNotes } from '@/features/exercises/queries'
+import { formatDate, uid } from '@/lib/format'
 import type { ExerciseNote } from '@/types'
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
 
 // Notas personales del ejercicio: lista de filas; tocar una la edita en una hoja, "Añadir nota" crea otra
 export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
-  const [notes, setNotes] = useState<ExerciseNote[]>([])
+  const notes = useExerciseNotes(exerciseId).data ?? []
+  const { save, remove } = useExerciseNoteMutations(exerciseId)
   const [editing, setEditing] = useState<ExerciseNote | null>(null)
   const [draft, setDraft] = useState('')
-
-  useEffect(() => {
-    listExerciseNotes(exerciseId).then(setNotes)
-  }, [exerciseId])
 
   const isNew = !!editing && !notes.some((n) => n.id === editing.id)
   const open = (note: ExerciseNote) => {
@@ -26,11 +20,6 @@ export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
     setDraft(note.text)
   }
   const close = () => setEditing(null)
-  const done = async (action: Promise<void>) => {
-    await action
-    setNotes(await listExerciseNotes(exerciseId))
-    close()
-  }
 
   return (
     <>
@@ -72,7 +61,7 @@ export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
                 variant="destructive"
                 size="lg"
                 className="flex-1"
-                onClick={() => editing && done(deleteExerciseNote(exerciseId, editing.id))}
+                onClick={() => editing && remove.mutate(editing.id, { onSuccess: close })}
               >
                 Eliminar
               </Button>
@@ -82,7 +71,8 @@ export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
               className="flex-1"
               disabled={!draft.trim()}
               onClick={() =>
-                editing && done(saveExerciseNote(exerciseId, { ...editing, text: draft.trim(), updatedAt: new Date().toISOString() }))
+                editing &&
+                save.mutate({ ...editing, text: draft.trim(), updatedAt: new Date().toISOString() }, { onSuccess: close })
               }
             >
               Guardar

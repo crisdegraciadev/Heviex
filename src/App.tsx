@@ -1,7 +1,12 @@
-import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useNavigate } from 'react-router'
-import { NavTransitionDone, navigateWithTransition } from '@/lib/navTransition'
+import { Suspense } from 'react'
+import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { Dumbbell, House, ListChecks, User } from 'lucide-react'
+import ErrorBoundary from '@/components/ErrorBoundary'
+import { NavTransitionDone, useAppNavigate } from '@/lib/navigation'
+import { queryClient } from '@/lib/queryClient'
 import { cn } from '@/lib/utils'
+import { paths } from '@/routes'
 import Home from '@/pages/Home'
 import Workout from '@/pages/Workout'
 import Exercises from '@/pages/Exercises'
@@ -10,15 +15,15 @@ import Profile from '@/pages/Profile'
 import ActiveWorkout from '@/pages/ActiveWorkout'
 
 const TABS = [
-  { to: '/', label: 'Inicio', icon: House },
-  { to: '/entrenamiento', label: 'Entreno', icon: Dumbbell },
-  { to: '/ejercicios', label: 'Ejercicios', icon: ListChecks },
-  { to: '/perfil', label: 'Perfil', icon: User },
+  { to: paths.home, label: 'Inicio', icon: House },
+  { to: paths.workout, label: 'Entreno', icon: Dumbbell },
+  { to: paths.exercises, label: 'Ejercicios', icon: ListChecks },
+  { to: paths.profile, label: 'Perfil', icon: User },
 ]
 
 // Barra de pestañas fija a todo el ancho; la activa lleva el acento y una píldora tenue tras el icono
 function TabLayout() {
-  const navigate = useNavigate()
+  const nav = useAppNavigate()
   return (
     <>
       <main className="mx-auto max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
@@ -31,10 +36,10 @@ function TabLayout() {
             <li key={to}>
               <NavLink
                 to={to}
-                end={to === '/'} // las subpáginas (p. ej. /ejercicios/:id) mantienen activa su pestaña
+                end={to === paths.home} // las subpáginas (p. ej. /ejercicios/:id) mantienen activa su pestaña
                 onClick={(e) => {
                   e.preventDefault()
-                  navigateWithTransition('tab', () => navigate(to))
+                  nav.tab(to)
                 }}
                 className={({ isActive }) =>
                   cn(
@@ -62,20 +67,27 @@ function TabLayout() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<TabLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/entrenamiento" element={<Workout />} />
-          <Route path="/ejercicios" element={<Exercises />} />
-          <Route path="/ejercicios/:id" element={<ExerciseDetail />} />
-          <Route path="/perfil" element={<Profile />} />
-        </Route>
-        {/* Pantalla completa, sin barra: el entreno en curso */}
-        <Route path="/entrenamiento/activo" element={<ActiveWorkout />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <NavTransitionDone />
-    </BrowserRouter>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          {/* los datos clave llegan precargados (src/preload.ts): el fallback casi nunca se ve */}
+          <Suspense fallback={null}>
+            <Routes>
+              <Route element={<TabLayout />}>
+                <Route path={paths.home} element={<Home />} />
+                <Route path={paths.workout} element={<Workout />} />
+                <Route path={paths.exercises} element={<Exercises />} />
+                <Route path={paths.exercisePattern} element={<ExerciseDetail />} />
+                <Route path={paths.profile} element={<Profile />} />
+              </Route>
+              {/* Pantalla completa, sin barra: el entreno en curso */}
+              <Route path={paths.activeWorkout} element={<ActiveWorkout />} />
+              <Route path="*" element={<Navigate to={paths.home} replace />} />
+            </Routes>
+          </Suspense>
+          <NavTransitionDone />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   )
 }

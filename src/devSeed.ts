@@ -1,6 +1,6 @@
 // Solo desarrollo (main.tsx lo importa bajo import.meta.env.DEV): entrenos ficticios para ver el Historial.
 // Ids fijos "demo-*": saveWorkout los sustituye, así que recargar no duplica nada.
-import { saveWorkout } from '@/api'
+import { saveWorkout } from '@/api/workouts'
 import { uid } from '@/lib/format'
 import type { WorkoutSet } from '@/types'
 

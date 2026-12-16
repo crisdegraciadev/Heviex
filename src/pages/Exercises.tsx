@@ -1,33 +1,26 @@
-import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
-import { navigateWithTransition } from '@/lib/navTransition'
+import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
-import CreateExerciseSheet from '@/components/CreateExerciseSheet'
-import ExerciseRow from '@/components/ExerciseRow'
+import CreateExerciseSheet from '@/features/exercises/components/CreateExerciseSheet'
+import ExerciseRow from '@/features/exercises/components/ExerciseRow'
 import FilterSheet from '@/components/FilterSheet'
 import PageHeader from '@/components/PageHeader'
 import SearchInput from '@/components/SearchInput'
-import { EQUIPMENT_OPTION_GROUPS, MUSCLE_OPTION_GROUPS } from '@/components/exerciseOptions'
+import { EQUIPMENT_OPTION_GROUPS, MUSCLE_OPTION_GROUPS } from '@/features/exercises/components/exerciseOptions'
 import { Button } from '@/components/ui/button'
-import { matchesQuery, useExercises } from '@/exercises'
+import { useExercises } from '@/features/exercises/queries'
+import { matchesFilters, type ExerciseFilters } from '@/features/exercises/search'
+import { useAppNavigate } from '@/lib/navigation'
+import { useRestoredList } from '@/lib/useRestoredList'
+import { paths } from '@/routes'
 import type { Exercise } from '@/types'
 
-type Filters = { q: string; muscles: string[]; equipment: string[] }
-
-const matches = (e: Exercise, f: Filters) =>
-  (f.muscles.length === 0 || e.primaryMuscles.some((m) => f.muscles.includes(m))) &&
-  (f.equipment.length === 0 || (e.equipment !== null && f.equipment.includes(e.equipment))) &&
-  matchesQuery(e, f.q)
-
-const SCROLL_KEY = 'heviex.exercisesScroll'
 const ROW_HEIGHT = 77 // alto de ExerciseRow (también en contain-intrinsic-size)
-// ponytail: montar 887 filas cuesta ~300 ms en móvil; se pintan primero las visibles y el resto tras la animación.
-// Si la lista crece mucho más, virtualizar.
-const REST_DELAY = 350
 
 export default function Exercises() {
   const exercises = useExercises()
-  const navigate = useNavigate()
+  const nav = useAppNavigate()
+  const list = useRestoredList('exercises', ROW_HEIGHT)
   // Búsqueda y filtros en la URL: al volver del detalle siguen ahí
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
@@ -45,40 +38,23 @@ export default function Exercises() {
     )
   const [creating, setCreating] = useState(false)
 
-  // Filas del primer render: las que caben hasta la posición guardada (al volver) o la primera pantalla
-  const [limit, setLimit] = useState(() => Math.ceil((Number(sessionStorage.getItem(SCROLL_KEY) ?? 0) + innerHeight) / ROW_HEIGHT) + 5)
-  useEffect(() => {
-    const t = setTimeout(() => setLimit(Infinity), REST_DELAY)
-    return () => clearTimeout(t)
-  }, [])
-
-  // Al volver del detalle, recuperar la posición de la lista (cuando ya está pintada)
-  useEffect(() => {
-    const y = exercises && sessionStorage.getItem(SCROLL_KEY)
-    if (!y) return
-    sessionStorage.removeItem(SCROLL_KEY)
-    window.scrollTo(0, Number(y))
-  }, [exercises])
-
   const open = (e: Exercise) => {
-    sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))
-    navigateWithTransition('forward', () => navigate(`/ejercicios/${encodeURIComponent(e.id)}`))
+    list.saveScroll()
+    nav.push(paths.exercise(e.id))
   }
 
   const filters = { q, muscles, equipment }
-  const count = (f: Filters) => (exercises ?? []).filter((e) => matches(e, f)).length
-  const results = (exercises ?? []).filter((e) => matches(e, filters))
+  const count = (f: ExerciseFilters) => exercises.filter((e) => matchesFilters(e, f)).length
+  const results = exercises.filter((e) => matchesFilters(e, filters))
 
   return (
     <div>
       <PageHeader
         title="Ejercicios"
         eyebrow={
-          exercises && (
-            <>
-              Biblioteca · <span className="text-primary">{exercises.length}</span> ejercicios
-            </>
-          )
+          <>
+            Biblioteca · <span className="text-primary">{exercises.length}</span> ejercicios
+          </>
         }
         action={
           <Button variant="tint" size="icon-lg" aria-label="Crear ejercicio" onClick={() => setCreating(true)}>
@@ -107,12 +83,10 @@ export default function Exercises() {
         </div>
       </PageHeader>
 
-      {!exercises && <p className="text-muted-foreground py-4 text-small">Cargando…</p>}
-      {exercises && results.length === 0 && <p className="text-muted-foreground py-4 text-small">Sin resultados.</p>}
+      {results.length === 0 && <p className="text-muted-foreground py-4 text-small">Sin resultados.</p>}
 
-      {/* ponytail: ~900 filas sin virtualizar, con imágenes lazy; virtualizar si va lento en el iPhone */}
       <ul className="border-t">
-        {results.slice(0, limit).map((e) => (
+        {results.slice(0, list.limit).map((e) => (
           // filas fuera de pantalla: el navegador se salta su maquetación y pintado (lista larga, 887)
           <li key={e.id} className="[contain-intrinsic-size:auto_77px] [content-visibility:auto]">
             <ExerciseRow exercise={e} onClick={() => open(e)} />
