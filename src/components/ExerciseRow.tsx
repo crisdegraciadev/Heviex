@@ -12,10 +12,10 @@ export default function ExerciseRow({ exercise, onClick }: { exercise: Exercise;
       <ExerciseThumb exercise={exercise} />
       <span className="min-w-0 flex-1 space-y-1">
         <span className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-[15px] font-bold">{exercise.name}</span>
+          <span className="text-body truncate font-bold">{exercise.name}</span>
           {exercise.custom && <CustomBadge />}
         </span>
-        <span className="text-muted-foreground block truncate font-mono text-[11px] tracking-wider uppercase">
+        <span className="text-muted-foreground block truncate font-mono text-label uppercase">
           <span className="text-primary font-bold">{muscles}</span>
           {equipment && ` · ${equipment}`}
         </span>

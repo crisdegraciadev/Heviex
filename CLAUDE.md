@@ -48,8 +48,22 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
   (`bg-background`, `bg-muted`, `text-primary`, `border-border`, `bg-nav`…), nunca hex sueltos en componentes.
 - **Acento único `--primary` (#B4A7FF, lavanda)**. El usuario querrá poder cambiarlo desde ajustes: todo lo que sea
   "acento" debe salir de `primary` (`text-primary`, `bg-primary/15` para tintes, `border-primary`).
-- Tipografía: Plus Jakarta Sans (`font-sans`) para UI y nombres; **JetBrains Mono en mayúsculas** (`font-mono uppercase tracking-wider`)
+- Tipografía: Plus Jakarta Sans (`font-sans`) para UI y nombres; **JetBrains Mono en mayúsculas** (`font-mono uppercase` + `text-control`/`text-label`/`text-micro`)
   para datos y etiquetas: contadores, músculo · equipo, botones de filtro, pestañas, títulos de sección.
+- **Escala tipográfica** (tokens en `src/index.css`; no usar `text-[Npx]`, `text-xs/sm/base…` ni `tracking-*` sueltos):
+  | Clase | Tamaño | Uso |
+  |---|---|---|
+  | `text-display` | 32 / 800 | título de página |
+  | `text-title` | 24 / 800 | título de subpágina |
+  | `text-heading` | 17 / 700 | título de bloque (entreno, hoja) |
+  | `text-body` | 15 | texto principal, nombres de fila (`font-bold`), datos numéricos |
+  | `text-small` | 14 | texto secundario, vacíos, opciones |
+  | `text-control` | 12 mono | pestañas, botones de filtro |
+  | `text-label` | 11 mono | eyebrow, `SectionLabel`, meta (músculo · equipo), fechas |
+  | `text-micro` | 10 mono | barra de pestañas, cabeceras de tabla, badges |
+  Los mono van en mayúsculas (`font-mono … uppercase`) y ya llevan su tracking. Un tamaño nuevo se añade a la escala
+  **y** a `createCn` en `src/lib/utils.ts` (si no, tailwind-merge lo toma por color y lo borra al combinarlo con `text-primary`).
+- `cn` siempre desde `@/lib/utils`. Al añadir un componente de shadcn, cambiar su `import { cn } from "cn"` por ese.
 - Radios bajos (el usuario no quiere esquinas muy redondeadas): `rounded-lg` 10px campos y botones, `rounded-md` 8px miniaturas,
   `rounded-sm` etiquetas. Sin cápsulas salvo el círculo del icono en `OptionGrid`.
 - Listas: filas sobre el fondo separadas por línea fina (`border-b`, la lista lleva `border-t`), **sin tarjetas y sin números de fila**.

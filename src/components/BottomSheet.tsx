@@ -32,7 +32,7 @@ export default function BottomSheet({
         )}
       >
         <DrawerHeader className="gap-3 border-b">
-          <DrawerTitle className="text-base">{title}</DrawerTitle>
+          <DrawerTitle className="text-heading">{title}</DrawerTitle>
           {header}
         </DrawerHeader>
         <div className={cn('min-h-0 flex-1 overflow-y-auto px-4 pt-4', footer ? 'pb-4' : 'pb-[max(env(safe-area-inset-bottom),1rem)]')}>

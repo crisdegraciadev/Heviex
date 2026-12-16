@@ -1,5 +1,5 @@
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 // Aspecto común de todo campo (Input, SearchInput…): mismo alto, radio y fondo en toda la app
 export const fieldClass =

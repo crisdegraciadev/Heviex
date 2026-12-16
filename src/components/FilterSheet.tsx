@@ -35,7 +35,7 @@ export default function FilterSheet({
         type="button"
         size="lg"
         variant={active ? 'tint' : 'secondary'}
-        className={active ? 'font-mono text-xs font-bold tracking-wider uppercase' : 'border-input font-mono text-xs tracking-wider uppercase'}
+        className={active ? 'font-mono text-control font-bold uppercase' : 'border-input font-mono text-control uppercase'}
         onClick={() => {
           setDraft(value)
           setOpen(true)
@@ -43,7 +43,7 @@ export default function FilterSheet({
       >
         <span className="truncate">{label}</span>
         {active && (
-          <span className="bg-primary text-primary-foreground flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 text-[11px] font-bold">
+          <span className="bg-primary text-primary-foreground flex h-5 min-w-5 items-center justify-center rounded-[5px] px-1 font-mono text-label font-bold">
             {value.length}
           </span>
         )}
