@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import SectionLabel from '@/components/SectionLabel'
 import { cn } from '@/lib/utils'
 
 export type Option = { value: string; label: string; icon?: ReactNode }
@@ -19,7 +20,7 @@ export default function OptionGrid({
     <div className="space-y-5">
       {groups.map((g, i) => (
         <section key={g.label ?? i}>
-          {g.label && <h3 className="text-muted-foreground mb-3 font-mono text-[11px] tracking-[.08em] uppercase">{g.label}</h3>}
+          {g.label && <SectionLabel>{g.label}</SectionLabel>}
           <div className="grid grid-cols-2 gap-3">
             {g.options.map((o) => {
               const on = selected.includes(o.value)
@@ -30,7 +31,7 @@ export default function OptionGrid({
                   aria-pressed={on}
                   onClick={() => onToggle(o.value)}
                   className={cn(
-                    'bg-muted flex min-h-16 items-center gap-3 rounded-lg border p-2.5 text-left text-sm leading-tight font-semibold transition-colors',
+                    'bg-muted flex min-h-16 items-center gap-3 rounded-lg border p-2.5 text-left text-small leading-tight font-semibold transition-colors',
                     on ? 'border-primary bg-primary/15' : 'border-transparent',
                   )}
                 >

@@ -1,10 +1,16 @@
 import type { ReactNode } from 'react'
+import { ChevronLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
-// Cabecera fija de las páginas con pestañas; respeta la zona del notch
+// Cabecera fija de página; respeta la zona del notch.
+// Con onBack es una subpágina: botón de volver y título más pequeño (admite nombres largos).
 export default function PageHeader({
   title,
   eyebrow,
   action,
+  onBack,
+  className,
   children,
 }: {
   title: string
@@ -12,14 +18,26 @@ export default function PageHeader({
   eyebrow?: ReactNode
   /** botón a la derecha del título, p. ej. crear */
   action?: ReactNode
+  onBack?: () => void
+  className?: string
   children?: ReactNode
 }) {
   return (
-    <header className="bg-background sticky top-0 z-10 -mx-4 space-y-3 px-4 pt-[max(calc(env(safe-area-inset-top)+0.25rem),1rem)] pb-3">
+    <header
+      className={cn(
+        'bg-background sticky top-0 z-10 -mx-4 space-y-3 px-4 pt-[max(calc(env(safe-area-inset-top)+0.25rem),1rem)] pb-3',
+        className,
+      )}
+    >
+      {onBack && (
+        <Button variant="ghost" size="icon-lg" className="-ml-3" aria-label="Volver" onClick={onBack}>
+          <ChevronLeft className="size-6" />
+        </Button>
+      )}
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          {eyebrow && <p className="text-muted-foreground font-mono text-[11px] tracking-[.08em] uppercase">{eyebrow}</p>}
-          <h1 className="text-[32px] leading-tight font-extrabold tracking-tight">{title}</h1>
+          {eyebrow && <p className="text-muted-foreground font-mono text-label uppercase">{eyebrow}</p>}
+          <h1 className={onBack ? 'text-title' : 'text-display'}>{title}</h1>
         </div>
         {action}
       </div>

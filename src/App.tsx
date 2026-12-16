@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import Home from '@/pages/Home'
 import Workout from '@/pages/Workout'
 import Exercises from '@/pages/Exercises'
+import ExerciseDetail from '@/pages/ExerciseDetail'
 import Profile from '@/pages/Profile'
 import ActiveWorkout from '@/pages/ActiveWorkout'
 
@@ -27,10 +28,10 @@ function TabLayout() {
             <li key={to}>
               <NavLink
                 to={to}
-                end
+                end={to === '/'} // las subpáginas (p. ej. /ejercicios/:id) mantienen activa su pestaña
                 className={({ isActive }) =>
                   cn(
-                    'flex flex-col items-center gap-1 py-1 font-mono text-[10px] tracking-wider uppercase',
+                    'flex flex-col items-center gap-1 py-1 font-mono text-micro uppercase',
                     isActive ? 'text-primary font-bold' : 'text-muted-foreground font-medium',
                   )
                 }
@@ -60,6 +61,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/entrenamiento" element={<Workout />} />
           <Route path="/ejercicios" element={<Exercises />} />
+          <Route path="/ejercicios/:id" element={<ExerciseDetail />} />
           <Route path="/perfil" element={<Profile />} />
         </Route>
         {/* Pantalla completa, sin barra: el entreno en curso */}

@@ -1,8 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
-import BottomSheet from '@/components/BottomSheet'
 import CreateExerciseSheet from '@/components/CreateExerciseSheet'
-import ExerciseDetail from '@/components/ExerciseDetail'
 import ExerciseRow from '@/components/ExerciseRow'
 import FilterSheet from '@/components/FilterSheet'
 import PageHeader from '@/components/PageHeader'
@@ -19,14 +18,40 @@ const matches = (e: Exercise, f: Filters) =>
   (f.equipment.length === 0 || (e.equipment !== null && f.equipment.includes(e.equipment))) &&
   matchesQuery(e, f.q)
 
+const SCROLL_KEY = 'heviex.exercisesScroll'
+
 export default function Exercises() {
   const exercises = useExercises()
-  const [q, setQ] = useState('')
-  const [muscles, setMuscles] = useState<string[]>([])
-  const [equipment, setEquipment] = useState<string[]>([])
+  const navigate = useNavigate()
+  // Búsqueda y filtros en la URL: al volver del detalle siguen ahí
+  const [params, setParams] = useSearchParams()
+  const q = params.get('q') ?? ''
+  const muscles = params.getAll('m')
+  const equipment = params.getAll('e')
+  const setParam = (key: string, values: string[]) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete(key)
+        values.filter(Boolean).forEach((v) => next.append(key, v))
+        return next
+      },
+      { replace: true },
+    )
   const [creating, setCreating] = useState(false)
-  // Detalle en hoja y no en ruta: al cerrarla se conservan búsqueda, filtros y scroll
-  const [selected, setSelected] = useState<Exercise | null>(null)
+
+  // Al volver del detalle, recuperar la posición de la lista (cuando ya está pintada)
+  useEffect(() => {
+    const y = exercises && sessionStorage.getItem(SCROLL_KEY)
+    if (!y) return
+    sessionStorage.removeItem(SCROLL_KEY)
+    window.scrollTo(0, Number(y))
+  }, [exercises])
+
+  const open = (e: Exercise) => {
+    sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))
+    navigate(`/ejercicios/${encodeURIComponent(e.id)}`)
+  }
 
   const filters = { q, muscles, equipment }
   const count = (f: Filters) => (exercises ?? []).filter((e) => matches(e, f)).length
@@ -49,14 +74,14 @@ export default function Exercises() {
           </Button>
         }
       >
-        <SearchInput placeholder="Buscar ejercicio" value={q} onChange={(e) => setQ(e.target.value)} />
+        <SearchInput placeholder="Buscar ejercicio" value={q} onChange={(e) => setParam('q', [e.target.value])} />
         <div className="grid grid-cols-2 gap-2.5">
           <FilterSheet
             title="Equipamiento"
             label="Equipo"
             groups={EQUIPMENT_OPTION_GROUPS}
             value={equipment}
-            onChange={setEquipment}
+            onChange={(v) => setParam('e', v)}
             countFor={(draft) => count({ ...filters, equipment: draft })}
           />
           <FilterSheet
@@ -64,34 +89,30 @@ export default function Exercises() {
             label="Músculos"
             groups={MUSCLE_OPTION_GROUPS}
             value={muscles}
-            onChange={setMuscles}
+            onChange={(v) => setParam('m', v)}
             countFor={(draft) => count({ ...filters, muscles: draft })}
           />
         </div>
       </PageHeader>
 
-      {!exercises && <p className="text-muted-foreground py-4 text-sm">Cargando…</p>}
-      {exercises && results.length === 0 && <p className="text-muted-foreground py-4 text-sm">Sin resultados.</p>}
+      {!exercises && <p className="text-muted-foreground py-4 text-small">Cargando…</p>}
+      {exercises && results.length === 0 && <p className="text-muted-foreground py-4 text-small">Sin resultados.</p>}
 
       {/* ponytail: ~900 filas sin virtualizar, con imágenes lazy; virtualizar si va lento en el iPhone */}
       <ul className="border-t">
         {results.map((e) => (
           <li key={e.id}>
-            <ExerciseRow exercise={e} onClick={() => setSelected(e)} />
+            <ExerciseRow exercise={e} onClick={() => open(e)} />
           </li>
         ))}
       </ul>
-
-      <BottomSheet tall open={!!selected} onOpenChange={(o) => !o && setSelected(null)} title={selected?.name}>
-        {selected && <ExerciseDetail exercise={selected} />}
-      </BottomSheet>
 
       <CreateExerciseSheet
         open={creating}
         onOpenChange={setCreating}
         onCreated={(e) => {
           setCreating(false)
-          setSelected(e) // confirma mostrando el ejercicio recién creado
+          open(e) // confirma mostrando el ejercicio recién creado
         }}
       />
     </div>

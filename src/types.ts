@@ -24,3 +24,10 @@ export type Workout = {
   finishedAt?: string // ISO
   exercises: WorkoutExercise[]
 }
+
+export type ExerciseNote = {
+  id: string
+  text: string
+  /** ISO, última edición */
+  updatedAt: string
+}

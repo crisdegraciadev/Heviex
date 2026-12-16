@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import BottomSheet from '@/components/BottomSheet'
 import OptionGrid from '@/components/OptionGrid'
+import SectionLabel from '@/components/SectionLabel'
 import { EQUIPMENT_OPTION_GROUPS, MUSCLE_OPTION_GROUPS } from '@/components/exerciseOptions'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { addCustomExercise } from '@/exercises'
 import type { Exercise } from '@/types'
-
-const label = 'text-muted-foreground mb-2 block font-mono text-[11px] tracking-[.08em] uppercase'
 
 export default function CreateExerciseSheet({
   open,
@@ -52,15 +51,15 @@ export default function CreateExerciseSheet({
     >
       <div className="space-y-7">
         <label className="block">
-          <span className={label}>Nombre</span>
+          <SectionLabel as="span" className="mb-2">Nombre</SectionLabel>
           <Input value={name} maxLength={80} placeholder="Press cerrado en multipower" onChange={(e) => setName(e.target.value)} />
         </label>
         <div>
-          <span className={label}>Músculo principal</span>
+          <SectionLabel as="span">Músculo principal</SectionLabel>
           <OptionGrid groups={MUSCLE_OPTION_GROUPS} selected={muscle ? [muscle] : []} onToggle={single(setMuscle)} />
         </div>
         <div>
-          <span className={label}>Equipamiento</span>
+          <SectionLabel as="span">Equipamiento</SectionLabel>
           <OptionGrid groups={EQUIPMENT_OPTION_GROUPS} selected={equipment ? [equipment] : []} onToggle={single(setEquipment)} />
         </div>
       </div>

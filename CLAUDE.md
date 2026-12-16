@@ -27,9 +27,13 @@ Toda la UI y el copy en español; comentarios de código en español.
 - Entreno en curso: `src/activeWorkout.ts` (solo en el dispositivo, sobrevive a que iOS cierre la app).
 - Catálogo de ejercicios: `public/exercises.json` de **free-exercise-db** (dominio público), fotos servidas
   desde su repo de GitHub. Nombres e instrucciones en inglés; etiquetas (músculo, equipo, nivel) traducidas en `src/exercises.ts`.
+- Notas personales: lista de notas por ejercicio (`listExerciseNotes`/`saveExerciseNote`/`deleteExerciseNote`). UI en `ExerciseNotes`:
+  lista con chincheta (`Pin`) como viñeta, sin separadores, cada nota tocable + "Añadir nota"; crear/editar/eliminar en un `BottomSheet`.
 - **Ejercicios custom**: `createExercise` en `api.ts`, `custom: true` en el tipo. Se marcan con `CustomBadge` ("CUSTOM",
   no "propio") y sin foto muestran el hueco discontinuo de `ExerciseThumb`.
 - IDs con `uid()` de `src/lib/format.ts` (UUID v4 que funciona sin HTTPS; `crypto.randomUUID` no existe por IP local).
+- `useEffect` siempre con cuerpo entre llaves si no devuelve limpieza: `useEffect(() => { window.scrollTo(0, 0) }, [])`.
+  En Chrome reciente `scrollTo` devuelve una promesa y React la toma por la limpieza → "destroy is not a function" y pantalla en negro.
 - Tiempos (cronómetro, descanso) siempre derivados de timestamps, nunca de contadores: iOS congela timers en segundo plano.
 
 ### Licencias de recursos (no negociable)
@@ -77,11 +81,22 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 | Buscador | `SearchInput` (prompt `>` en el acento) |
 | Botón grande / táctil | `Button size="lg"` o `size="icon-lg"` (44px) |
 | Acción con acento suave (crear, filtro activo) | `Button variant="tint"` |
-| Cabecera de pestaña | `PageHeader` (`title`, `eyebrow` en mono, `action` a la derecha, hijos = buscador/filtros) |
+| Cabecera de página | `PageHeader` (`title`, `eyebrow` en mono, `action` a la derecha, hijos = buscador/filtros/pestañas; con `onBack` es subpágina: botón volver y título más pequeño) |
+| Título de sección | `SectionLabel` (mono, mayúsculas, gris) |
+| Pestañas dentro de una página | `Tabs`/`TabsList`/`TabsTrigger` de `ui/tabs.tsx` (variante `line` por defecto, ya con el estilo de la app); el `TabsList` va como hijo de `PageHeader` |
+| Texto largo | `Textarea` (mismo aspecto que `Input`) |
 | Hoja desde abajo | `BottomSheet` (shadcn Drawer/vaul; `tall`, `header`, `footer` fijo) |
 | Filtro | `FilterSheet`: botón con badge del nº activo → hoja con `OptionGrid`, borrador + "Eliminar filtros"/"Mostrar N resultados". Los filtros activos **no** se listan fuera de la hoja |
 | Elegir entre opciones con icono | `OptionGrid` (simple o múltiple, lo decide `onToggle`); grupos en `components/exerciseOptions.tsx` |
-| Fila / miniatura de ejercicio | `ExerciseRow`, `ExerciseThumb`, `CustomBadge`, detalle en `ExerciseDetail` |
+| Historial de series | `ExerciseHistory`: línea de tiempo (punto `bg-primary` + línea vertical) por entreno; tabla SERIE · KG · REPS con filas pares en `bg-muted`, mejor serie en el acento |
+| Fila / miniatura de ejercicio | `ExerciseRow`, `ExerciseThumb`, `CustomBadge`, fotos animadas `ExercisePoses` |
+
+Navegación:
+- Los detalles son **páginas con ruta**, no hojas: p. ej. `/ejercicios/:id` (`pages/ExerciseDetail.tsx`, pestañas Resumen · Historial · Indicaciones;
+  la pestaña activa va en `?tab=`). Siguen dentro de `TabLayout`, y la pestaña de la barra sigue activa en las subpáginas.
+- Una lista que abre detalles guarda su estado para el "volver": búsqueda y filtros en la URL (`useSearchParams`, con `replace`)
+  y la posición del scroll en `sessionStorage` (ver `pages/Exercises.tsx`). El detalle hace `scrollTo(0, 0)` al entrar.
+- `BottomSheet` es para acciones y selección (filtros, crear, elegir), no para ver detalle.
 
 Reglas móviles:
 - **Nunca `<select>` nativo ni desplegables**: opciones en `BottomSheet` (`FilterSheet`/`OptionGrid`).
