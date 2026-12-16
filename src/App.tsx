@@ -65,27 +65,36 @@ function TabLayout() {
   )
 }
 
+// Rutas sin router ni proveedores: los tests las montan con MemoryRouter y su propia caché (src/test/render.tsx)
+export function AppRoutes() {
+  return (
+    <>
+      {/* los datos clave llegan precargados (src/preload.ts): el fallback casi nunca se ve */}
+      <Suspense fallback={null}>
+        <Routes>
+          <Route element={<TabLayout />}>
+            <Route path={paths.home} element={<Home />} />
+            <Route path={paths.workout} element={<Workout />} />
+            <Route path={paths.exercises} element={<Exercises />} />
+            <Route path={paths.exercisePattern} element={<ExerciseDetail />} />
+            <Route path={paths.profile} element={<Profile />} />
+          </Route>
+          {/* Pantalla completa, sin barra: el entreno en curso */}
+          <Route path={paths.activeWorkout} element={<ActiveWorkout />} />
+          <Route path="*" element={<Navigate to={paths.home} replace />} />
+        </Routes>
+      </Suspense>
+      <NavTransitionDone />
+    </>
+  )
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          {/* los datos clave llegan precargados (src/preload.ts): el fallback casi nunca se ve */}
-          <Suspense fallback={null}>
-            <Routes>
-              <Route element={<TabLayout />}>
-                <Route path={paths.home} element={<Home />} />
-                <Route path={paths.workout} element={<Workout />} />
-                <Route path={paths.exercises} element={<Exercises />} />
-                <Route path={paths.exercisePattern} element={<ExerciseDetail />} />
-                <Route path={paths.profile} element={<Profile />} />
-              </Route>
-              {/* Pantalla completa, sin barra: el entreno en curso */}
-              <Route path={paths.activeWorkout} element={<ActiveWorkout />} />
-              <Route path="*" element={<Navigate to={paths.home} replace />} />
-            </Routes>
-          </Suspense>
-          <NavTransitionDone />
+          <AppRoutes />
         </BrowserRouter>
       </QueryClientProvider>
     </ErrorBoundary>

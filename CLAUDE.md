@@ -7,8 +7,9 @@ Toda la UI y el copy en español; comentarios de código en español.
 ## Stack y comandos
 
 - Vite + React 19 + TypeScript, Tailwind v4, shadcn/ui (preset Nova, Radix), React Router, vite-plugin-pwa.
-- `npm run dev` (expone en la red local: abrir `http://<IP>:5173` en Safari del iPhone) · `npm run build` · `npm run lint`.
-- Antes de dar algo por hecho: `npm run build && npm run lint` sin errores.
+- `npm run dev` (expone en la red local: abrir `http://<IP>:5173` en Safari del iPhone) · `npm run build` · `npm run lint`
+  · `npm test` (Vitest) · `npm run test:e2e` (Playwright) · **`npm run check`** (todo lo anterior).
+- Antes de dar algo por hecho: **`npm run check` sin errores**.
 - El service worker / instalación solo funciona con HTTPS (desplegar `dist/`); por IP local se prueba la UI.
 
 ## Git
@@ -44,6 +45,19 @@ src/
 - Lo que el arranque precarga (catálogo) se lee con `useSuspenseQuery` (sin estados de carga); lo demás con `useQuery`.
 - `ErrorBoundary` en `App.tsx`: un fallo de render muestra "Algo ha fallado · Recargar", no pantalla en negro.
 - Nueva funcionalidad = `features/<dominio>/` + funciones en `src/api/<dominio>.ts` + hooks en su `queries.ts` + página + ruta en `routes.ts` + tests.
+
+## Tests (obligatorios)
+
+**Todo lo nuevo o cambiado lleva sus tests en el mismo cambio**, y `npm run check` debe pasar antes de commitear.
+- **Vitest + Testing Library** (`src/**/*.test.ts(x)`, jsdom, rápidos): lógica (`lib/`, `features/*/search…`), backend mock
+  (`src/api/api.test.ts`), componentes y páginas. Junto al archivo que prueban.
+  - `renderApp(ruta)` (`src/test/render.tsx`) monta la app real con `MemoryRouter` y caché nueva; `getByTestId('url')` da la URL.
+  - `renderWithProviders(<Componente/>)` para un componente suelto. Datos: `src/test/fixtures.ts` (mini catálogo, `workout()`, `set()`).
+  - `setup.ts` limpia localStorage/sessionStorage antes de cada test y simula `/exercises.json` y APIs que jsdom no tiene.
+  - Probar como el usuario: roles y textos visibles (`getByRole`, `getByText`), no clases ni estructura interna.
+- **Playwright** (`e2e/*.spec.ts`, Chrome instalado, viewport iPhone 14) contra `npm run dev` (con `devSeed`): lo que jsdom no
+  ve: arranque/splash, View Transitions, scroll al volver, persistencia tras recargar.
+- Datos de prueba siempre ficticios.
 
 ## Datos
 
