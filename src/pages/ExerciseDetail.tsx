@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import CustomBadge from '@/components/CustomBadge'
+import { navigateWithTransition } from '@/lib/navTransition'
 import ExerciseHistory from '@/components/ExerciseHistory'
 import ExerciseInstructions from '@/components/ExerciseInstructions'
 import ExerciseSummary from '@/components/ExerciseSummary'
@@ -29,7 +30,7 @@ export default function ExerciseDetail() {
   if (!exercise) return <Navigate to="/ejercicios" replace />
 
   // Volver a donde venía (lista con sus filtros) o, si se abrió directo, al catálogo
-  const back = () => (location.key !== 'default' ? navigate(-1) : navigate('/ejercicios'))
+  const back = () => navigateWithTransition('back', () => (location.key !== 'default' ? navigate(-1) : navigate('/ejercicios')))
 
   return (
     <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} className="gap-0">

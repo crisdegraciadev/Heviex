@@ -9,9 +9,18 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Heviex" />
+    <!-- Pantalla de inicio de iOS (iPhone 12–15, 390×844 @3x); misma imagen que #splash para que no se note el cambio -->
+    <link rel="apple-touch-startup-image" href="/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <title>Heviex</title>
+    <!-- Splash hasta que la app ha precargado lo necesario (src/preload.ts). Colores en hex: aún no hay CSS cargado -->
+    <style>
+      html { background: #121215; }
+      #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #121215; transition: opacity 0.25s ease; }
+      #splash.hide { opacity: 0; pointer-events: none; }
+    </style>
   </head>
   <body>
+    <div id="splash"><svg viewBox="40 160 432 192" width="96" aria-hidden="true"><g fill="#B4A7FF"><rect x="96" y="176" width="48" height="160" rx="12"/><rect x="368" y="176" width="48" height="160" rx="12"/><rect x="56" y="216" width="40" height="80" rx="10"/><rect x="416" y="216" width="40" height="80" rx="10"/><rect x="144" y="236" width="224" height="40" rx="8"/></g></svg></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

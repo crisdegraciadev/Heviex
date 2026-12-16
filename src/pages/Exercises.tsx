@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { navigateWithTransition } from '@/lib/navTransition'
 import { Plus } from 'lucide-react'
 import CreateExerciseSheet from '@/components/CreateExerciseSheet'
 import ExerciseRow from '@/components/ExerciseRow'
@@ -19,6 +20,10 @@ const matches = (e: Exercise, f: Filters) =>
   matchesQuery(e, f.q)
 
 const SCROLL_KEY = 'heviex.exercisesScroll'
+const ROW_HEIGHT = 77 // alto de ExerciseRow (también en contain-intrinsic-size)
+// ponytail: montar 887 filas cuesta ~300 ms en móvil; se pintan primero las visibles y el resto tras la animación.
+// Si la lista crece mucho más, virtualizar.
+const REST_DELAY = 350
 
 export default function Exercises() {
   const exercises = useExercises()
@@ -40,6 +45,13 @@ export default function Exercises() {
     )
   const [creating, setCreating] = useState(false)
 
+  // Filas del primer render: las que caben hasta la posición guardada (al volver) o la primera pantalla
+  const [limit, setLimit] = useState(() => Math.ceil((Number(sessionStorage.getItem(SCROLL_KEY) ?? 0) + innerHeight) / ROW_HEIGHT) + 5)
+  useEffect(() => {
+    const t = setTimeout(() => setLimit(Infinity), REST_DELAY)
+    return () => clearTimeout(t)
+  }, [])
+
   // Al volver del detalle, recuperar la posición de la lista (cuando ya está pintada)
   useEffect(() => {
     const y = exercises && sessionStorage.getItem(SCROLL_KEY)
@@ -50,7 +62,7 @@ export default function Exercises() {
 
   const open = (e: Exercise) => {
     sessionStorage.setItem(SCROLL_KEY, String(window.scrollY))
-    navigate(`/ejercicios/${encodeURIComponent(e.id)}`)
+    navigateWithTransition('forward', () => navigate(`/ejercicios/${encodeURIComponent(e.id)}`))
   }
 
   const filters = { q, muscles, equipment }
@@ -100,8 +112,9 @@ export default function Exercises() {
 
       {/* ponytail: ~900 filas sin virtualizar, con imágenes lazy; virtualizar si va lento en el iPhone */}
       <ul className="border-t">
-        {results.map((e) => (
-          <li key={e.id}>
+        {results.slice(0, limit).map((e) => (
+          // filas fuera de pantalla: el navegador se salta su maquetación y pintado (lista larga, 887)
+          <li key={e.id} className="[contain-intrinsic-size:auto_77px] [content-visibility:auto]">
             <ExerciseRow exercise={e} onClick={() => open(e)} />
           </li>
         ))}

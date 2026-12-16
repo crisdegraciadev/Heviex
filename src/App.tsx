@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useNavigate } from 'react-router'
+import { NavTransitionDone, navigateWithTransition } from '@/lib/navTransition'
 import { Dumbbell, House, ListChecks, User } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import Home from '@/pages/Home'
@@ -17,18 +18,24 @@ const TABS = [
 
 // Barra de pestañas fija a todo el ancho; la activa lleva el acento y una píldora tenue tras el icono
 function TabLayout() {
+  const navigate = useNavigate()
   return (
     <>
       <main className="mx-auto max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
         <Outlet />
       </main>
-      <nav className="bg-nav fixed inset-x-0 bottom-0 z-10 border-t pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+      {/* nombre propio en las transiciones: la barra no se anima con la página */}
+      <nav className="bg-nav fixed inset-x-0 bottom-0 z-10 border-t [view-transition-name:tabbar] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
         <ul className="mx-auto grid max-w-lg grid-cols-4">
           {TABS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
                 end={to === '/'} // las subpáginas (p. ej. /ejercicios/:id) mantienen activa su pestaña
+                onClick={(e) => {
+                  e.preventDefault()
+                  navigateWithTransition('tab', () => navigate(to))
+                }}
                 className={({ isActive }) =>
                   cn(
                     'flex flex-col items-center gap-1 py-1 font-mono text-micro uppercase',
@@ -68,6 +75,7 @@ export default function App() {
         <Route path="/entrenamiento/activo" element={<ActiveWorkout />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <NavTransitionDone />
     </BrowserRouter>
   )
 }

@@ -167,6 +167,26 @@ html, body {
 }
 
 /* Alterna las dos fotos del ejercicio (inicio ↔ final) */
+/* Transiciones de navegación (src/lib/navTransition.ts): push/pop como iOS y fundido corto entre pestañas */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.25s;
+    animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1); /* arranca rápido y frena suave */
+    animation-fill-mode: both;
+}
+html[data-nav='forward']::view-transition-old(root) { animation-name: vt-push-out; }
+html[data-nav='forward']::view-transition-new(root) { animation-name: vt-slide-in; }
+html[data-nav='back']::view-transition-old(root) { animation-name: vt-slide-out; z-index: 1; }
+html[data-nav='back']::view-transition-new(root) { animation-name: vt-pop-in; }
+html[data-nav='tab']::view-transition-old(root) { animation: vt-fade-out 0.1s ease both; }
+html[data-nav='tab']::view-transition-new(root) { animation: vt-fade-in 0.1s ease both; }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-slide-in { from { transform: translateX(100%); } }
+@keyframes vt-slide-out { to { transform: translateX(100%); } }
+@keyframes vt-push-out { to { transform: translateX(-25%); filter: brightness(0.6); } }
+@keyframes vt-pop-in { from { transform: translateX(-25%); filter: brightness(0.6); } }
+
 @keyframes pose-swap {
   0%, 40% { opacity: 0; }
   50%, 90% { opacity: 1; }

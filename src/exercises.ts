@@ -55,11 +55,15 @@ export async function addCustomExercise(input: NewExercise) {
   return exercise
 }
 
-/** null mientras carga */
+// Última lista cargada: con la precarga del arranque, useExercises la tiene desde el primer render
+let snapshot: Exercise[] | null = null
+export const loadExercises = () => listExercises().then((list) => (snapshot = list))
+
+/** null mientras carga (solo si no se precargó) */
 export function useExercises() {
-  const [list, setList] = useState<Exercise[] | null>(null)
+  const [list, setList] = useState<Exercise[] | null>(snapshot)
   useEffect(() => {
-    const load = () => void listExercises().then(setList, console.error)
+    const load = () => void loadExercises().then(setList, console.error)
     load()
     listeners.add(load)
     return () => void listeners.delete(load)

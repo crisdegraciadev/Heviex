@@ -97,6 +97,15 @@ Navegación:
 - Una lista que abre detalles guarda su estado para el "volver": búsqueda y filtros en la URL (`useSearchParams`, con `replace`)
   y la posición del scroll en `sessionStorage` (ver `pages/Exercises.tsx`). El detalle hace `scrollTo(0, 0)` al entrar.
 - `BottomSheet` es para acciones y selección (filtros, crear, elegir), no para ver detalle.
+- **Navegar siempre con `navigateWithTransition(dirección, () => navigate(…))`** (`src/lib/navTransition.ts`, View Transitions nativas):
+  `'forward'` al abrir un detalle (entra desde la derecha, 0,25 s), `'back'` al volver, `'tab'` entre pestañas (fundido de
+  0,1 s). La barra de pestañas no se anima (`view-transition-name: tabbar`). Listas largas: filas con
+  `content-visibility: auto` y primer render solo de las filas visibles (el resto tras la animación; ver `pages/Exercises.tsx`). Las animaciones están en `index.css`.
+
+Arranque:
+- `main.tsx` no pinta la app hasta que `preloadApp()` (`src/preload.ts`) tiene catálogo, fuentes, iconos y primeras miniaturas
+  (máx. 4 s); mientras, se ve el `#splash` de `index.html` y en iOS la imagen `public/splash-1170x2532.png` (`scripts/splash-png.py`).
+  Así `useExercises()` ya tiene datos en el primer render: nada de "Cargando…" al abrir.
 
 Reglas móviles:
 - **Nunca `<select>` nativo ni desplegables**: opciones en `BottomSheet` (`FilterSheet`/`OptionGrid`).
