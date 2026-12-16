@@ -1,0 +1,69 @@
+# Heviex
+
+PWA personal de registro de entrenamientos para el iPhone 14 del usuario. Inspirada en las
+funcionalidades de Hevy, **no en su aspecto**: el estilo visual es propio (ver "Diseño").
+Toda la UI y el copy en español; comentarios de código en español.
+
+## Stack y comandos
+
+- Vite + React 19 + TypeScript, Tailwind v4, shadcn/ui (preset Nova, Radix), React Router, vite-plugin-pwa.
+- `npm run dev` (expone en la red local: abrir `http://<IP>:5173` en Safari del iPhone) · `npm run build` · `npm run lint`.
+- Antes de dar algo por hecho: `npm run build && npm run lint` sin errores.
+- El service worker / instalación solo funciona con HTTPS (desplegar `dist/`); por IP local se prueba la UI.
+
+## Datos y backend
+
+- **Backend mockeado** en `src/api.ts` (localStorage), con firma async idéntica a la futura de Supabase.
+  Al migrar solo cambia ese archivo; los componentes no tocan `localStorage` ni `fetch` directamente.
+- Entreno en curso: `src/activeWorkout.ts` (solo en el dispositivo, sobrevive a que iOS cierre la app).
+- Catálogo de ejercicios: `public/exercises.json` de **free-exercise-db** (dominio público), fotos servidas
+  desde su repo de GitHub. Nombres e instrucciones en inglés; etiquetas (músculo, equipo, nivel) traducidas en `src/exercises.ts`.
+- **Ejercicios custom**: `createExercise` en `api.ts`, `custom: true` en el tipo. Se marcan con `CustomBadge` ("CUSTOM",
+  no "propio") y sin foto muestran el hueco discontinuo de `ExerciseThumb`.
+- IDs con `uid()` de `src/lib/format.ts` (UUID v4 que funciona sin HTTPS; `crypto.randomUUID` no existe por IP local).
+- Tiempos (cronómetro, descanso) siempre derivados de timestamps, nunca de contadores: iOS congela timers en segundo plano.
+
+### Licencias de recursos (no negociable)
+
+- **Nunca** usar, descargar ni scrapear imágenes, iconos o animaciones de Hevy.
+- Iconos de músculos/equipo en `public/icons/` son de **RepDB** (licencia gratuita): exige el crédito visible
+  "Exercise data by RepDB (repdb.co)" (está en Perfil: no quitarlo). Se pueden redimensionar/recortar/recolorear;
+  **prohibido** usarlos como referencia o entrada de modelos generativos, y redistribuirlos como dataset.
+
+## Diseño ("Suave + Técnico")
+
+Referencia visual: lienzo https://claude.ai/artifact/Tnox673ricSY7nbkJQsN86 (pantalla "5 · Suave + Técnico").
+Para cambios de diseño grandes, proponer primero en ese lienzo y luego implementar.
+
+- **Solo tema oscuro.** Tokens en `src/index.css` (`:root` y `.dark` iguales). Usar siempre los tokens de Tailwind
+  (`bg-background`, `bg-muted`, `text-primary`, `border-border`, `bg-nav`…), nunca hex sueltos en componentes.
+- **Acento único `--primary` (#B4A7FF, lavanda)**. El usuario querrá poder cambiarlo desde ajustes: todo lo que sea
+  "acento" debe salir de `primary` (`text-primary`, `bg-primary/15` para tintes, `border-primary`).
+- Tipografía: Plus Jakarta Sans (`font-sans`) para UI y nombres; **JetBrains Mono en mayúsculas** (`font-mono uppercase tracking-wider`)
+  para datos y etiquetas: contadores, músculo · equipo, botones de filtro, pestañas, títulos de sección.
+- Radios bajos (el usuario no quiere esquinas muy redondeadas): `rounded-lg` 10px campos y botones, `rounded-md` 8px miniaturas,
+  `rounded-sm` etiquetas. Sin cápsulas salvo el círculo del icono en `OptionGrid`.
+- Listas: filas sobre el fondo separadas por línea fina (`border-b`, la lista lleva `border-t`), **sin tarjetas y sin números de fila**.
+  Fotos de ejercicio en gris (`grayscale`) en las listas.
+
+## Componentes (reutilizar antes de crear; todo componentizado)
+
+| Necesito… | Uso |
+|---|---|
+| Campo de texto | `Input` (`ui/input.tsx`; `fieldClass` = aspecto común de todo campo: h-11, rounded-lg, bg-muted, sin borde) |
+| Buscador | `SearchInput` (prompt `>` en el acento) |
+| Botón grande / táctil | `Button size="lg"` o `size="icon-lg"` (44px) |
+| Acción con acento suave (crear, filtro activo) | `Button variant="tint"` |
+| Cabecera de pestaña | `PageHeader` (`title`, `eyebrow` en mono, `action` a la derecha, hijos = buscador/filtros) |
+| Hoja desde abajo | `BottomSheet` (shadcn Drawer/vaul; `tall`, `header`, `footer` fijo) |
+| Filtro | `FilterSheet`: botón con badge del nº activo → hoja con `OptionGrid`, borrador + "Eliminar filtros"/"Mostrar N resultados". Los filtros activos **no** se listan fuera de la hoja |
+| Elegir entre opciones con icono | `OptionGrid` (simple o múltiple, lo decide `onToggle`); grupos en `components/exerciseOptions.tsx` |
+| Fila / miniatura de ejercicio | `ExerciseRow`, `ExerciseThumb`, `CustomBadge`, detalle en `ExerciseDetail` |
+
+Reglas móviles:
+- **Nunca `<select>` nativo ni desplegables**: opciones en `BottomSheet` (`FilterSheet`/`OptionGrid`).
+- Zonas seguras con `env(safe-area-inset-*)` (notch arriba, barra de inicio abajo); objetivos táctiles ≥ 44px.
+- Campos con letra ≥ 16px (`text-base`) o iOS hace zoom; `maximum-scale=1` ya está en `index.html`.
+- Barra de pestañas fija a todo el ancho (no flotante): `TabLayout` en `src/App.tsx`. El entreno activo
+  (`/entrenamiento/activo`) va a pantalla completa, sin barra.
+- Si shadcn no tiene un patrón móvil, se construye una vez como componente compartido en `src/components/`.
