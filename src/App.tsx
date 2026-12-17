@@ -93,7 +93,8 @@ export default function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
+        {/* basename: en GitHub Pages la app vive en /Heviex/ (vite.config.ts) */}
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <AppRoutes />
         </BrowserRouter>
       </QueryClientProvider>

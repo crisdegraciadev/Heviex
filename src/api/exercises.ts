@@ -6,7 +6,7 @@ import type { Exercise } from '@/types'
 
 let catalog: Promise<Exercise[]> | undefined
 function loadCatalog(): Promise<Exercise[]> {
-  return (catalog ??= fetch('/exercises.json')
+  return (catalog ??= fetch(`${import.meta.env.BASE_URL}exercises.json`)
     .then((r) => {
       if (!r.ok) throw new Error(`exercises.json: ${r.status}`)
       return r.json()

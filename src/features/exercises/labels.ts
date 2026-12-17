@@ -26,7 +26,7 @@ export const EQUIPMENT_ICONS: Record<string, string | LucideIcon> = {
   cable: 'cable', machine: 'chest-press-machine', kettlebells: 'kettlebell', bands: 'resistance-band',
   'medicine ball': 'medicine-ball', 'exercise ball': 'stability-ball', 'foam roll': Cylinder, other: Ellipsis,
 }
-export const equipmentIconUrl = (name: string) => `/icons/equipment/${name}.webp`
+export const equipmentIconUrl = (name: string) => `${import.meta.env.BASE_URL}icons/equipment/${name}.webp`
 
 export const MUSCLE_ICONS: Record<string, string> = {
   abdominals: 'rectus-abdominis', abductors: 'abductors', adductors: 'adductors', biceps: 'biceps-brachii',
@@ -35,7 +35,7 @@ export const MUSCLE_ICONS: Record<string, string> = {
   neck: 'trapezius', // RepDB no tiene cuello; el trapecio es lo más cercano
   quadriceps: 'quadriceps', shoulders: 'lateral-deltoid', traps: 'trapezius', triceps: 'triceps-brachii',
 }
-export const muscleIconUrl = (name: string) => `/icons/muscles/${name}.webp`
+export const muscleIconUrl = (name: string) => `${import.meta.env.BASE_URL}icons/muscles/${name}.webp`
 
 export const MUSCLE_GROUPS: { label: string; muscles: string[] }[] = [
   { label: 'Tren superior', muscles: ['abdominals', 'biceps', 'chest', 'forearms', 'lats', 'lower back', 'middle back', 'neck', 'shoulders', 'traps', 'triceps'] },

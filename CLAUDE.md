@@ -10,7 +10,15 @@ Toda la UI y el copy en español; comentarios de código en español.
 - `npm run dev` (expone en la red local: abrir `http://<IP>:5173` en Safari del iPhone) · `npm run build` · `npm run lint`
   · `npm test` (Vitest) · `npm run test:e2e` (Playwright) · **`npm run check`** (todo lo anterior).
 - Antes de dar algo por hecho: **`npm run check` sin errores**.
-- El service worker / instalación solo funciona con HTTPS (desplegar `dist/`); por IP local se prueba la UI.
+- El service worker / instalación solo funciona con HTTPS; por IP local se prueba la UI.
+
+## Despliegue (GitHub Pages)
+
+- https://crisdegraciadev.github.io/Heviex/ — se publica solo en cada push a `main` (`.github/workflows/deploy.yml`)
+  si pasa `npm run check`. En Settings → Pages, la fuente debe ser "GitHub Actions".
+- La app vive en la subruta `/Heviex/` (`base` en `vite.config.ts`, solo en build; en dev, raíz). Por eso:
+  rutas a `public/` siempre con `import.meta.env.BASE_URL` (nunca `"/icons/…"`), el router usa `basename` y el
+  manifest `start_url`/`scope` relativos. `404.html` = copia de `index.html` para que recargar una subpágina funcione.
 
 ## Git
 
@@ -57,6 +65,8 @@ src/
   - Probar como el usuario: roles y textos visibles (`getByRole`, `getByText`), no clases ni estructura interna.
 - **Playwright** (`e2e/*.spec.ts`, Chrome instalado, viewport iPhone 14) contra `npm run dev` (con `devSeed`): lo que jsdom no
   ve: arranque/splash, View Transitions, scroll al volver, persistencia tras recargar.
+  Proyecto `pages` (`e2e/pages.spec.ts`): el build de producción servido en `/Heviex/` (`vite preview`), para cazar rutas
+  absolutas sin `BASE_URL` y comprobar enlaces directos.
 - Datos de prueba siempre ficticios.
 
 ## Datos
