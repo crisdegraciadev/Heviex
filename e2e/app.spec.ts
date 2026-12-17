@@ -88,3 +88,15 @@ test('las notas se guardan y siguen tras recargar', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('main').getByText('Barra baja, agarre ancho')).toBeVisible()
 })
+
+test('nueva nota: la caja de texto no crece y el pie pierde el margen de la zona segura al escribir', async ({ page }) => {
+  await page.goto('/ejercicios/Barbell_Squat?tab=indicaciones')
+  await page.getByRole('button', { name: /Añadir nota/ }).click()
+  const note = page.getByRole('textbox', { name: 'Nota' })
+  const footer = page.getByRole('button', { name: 'Guardar' }).locator('..')
+  const height = (await note.boundingBox())!.height
+  await note.fill('línea\n'.repeat(30))
+  expect((await note.boundingBox())!.height).toBe(height) // altura fija, con scroll interno
+  expect(await note.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+  expect(await footer.evaluate((el) => getComputedStyle(el).paddingBottom)).toBe('12px')
+})

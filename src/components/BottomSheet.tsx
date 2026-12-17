@@ -27,7 +27,7 @@ export default function BottomSheet({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
         className={cn(
-          'mx-auto max-w-lg data-[vaul-drawer-direction=bottom]:max-h-[92dvh]',
+          'group/sheet mx-auto max-w-lg data-[vaul-drawer-direction=bottom]:max-h-[92dvh]',
           tall && 'h-[92dvh]',
         )}
       >
@@ -38,7 +38,12 @@ export default function BottomSheet({
         <div className={cn('min-h-0 flex-1 overflow-y-auto px-4 pt-4', footer ? 'pb-4' : 'pb-[max(env(safe-area-inset-bottom),1rem)]')}>
           {children}
         </div>
-        {footer && <div className="flex gap-3 border-t px-4 pt-3 pb-[max(env(safe-area-inset-bottom),1rem)]">{footer}</div>}
+        {/* con un campo enfocado el teclado tapa la barra de inicio: sobra el margen de la zona segura */}
+        {footer && (
+          <div className="flex gap-3 border-t px-4 pt-3 pb-[max(env(safe-area-inset-bottom),1rem)] group-has-[:is(input,textarea):focus]/sheet:pb-3">
+            {footer}
+          </div>
+        )}
       </DrawerContent>
     </Drawer>
   )
