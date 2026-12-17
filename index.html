@@ -7,7 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#121215" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- barra de estado opaca: con black-translucent iOS 26 desenfoca la parte de arriba de la app y calcula mal
+         el alto de pantalla (hueco bajo la barra de pestañas). iOS la lee al instalar: hay que reinstalar el icono -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-title" content="Heviex" />
     <!-- Pantalla de inicio de iOS (iPhone 12–15, 390×844 @3x); misma imagen que #splash para que no se note el cambio -->
     <link rel="apple-touch-startup-image" href="/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
