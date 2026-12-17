@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react'
 import CreateExerciseSheet from '@/features/exercises/components/CreateExerciseSheet'
 import ExerciseRow from '@/features/exercises/components/ExerciseRow'
 import FilterSheet from '@/components/FilterSheet'
+import Page from '@/components/Page'
 import PageHeader from '@/components/PageHeader'
 import SearchInput from '@/components/SearchInput'
 import { EQUIPMENT_OPTION_GROUPS, MUSCLE_OPTION_GROUPS } from '@/features/exercises/components/exerciseOptions'
@@ -48,41 +49,43 @@ export default function Exercises() {
   const results = exercises.filter((e) => matchesFilters(e, filters))
 
   return (
-    <div>
-      <PageHeader
-        title="Ejercicios"
-        eyebrow={
-          <>
-            Biblioteca · <span className="text-primary">{exercises.length}</span> ejercicios
-          </>
-        }
-        action={
-          <Button variant="tint" size="icon-lg" aria-label="Crear ejercicio" onClick={() => setCreating(true)}>
-            <Plus className="size-[22px]" />
-          </Button>
-        }
-      >
-        <SearchInput placeholder="Buscar ejercicio" value={q} onChange={(e) => setParam('q', [e.target.value])} />
-        <div className="grid grid-cols-2 gap-2.5">
-          <FilterSheet
-            title="Equipamiento"
-            label="Equipo"
-            groups={EQUIPMENT_OPTION_GROUPS}
-            value={equipment}
-            onChange={(v) => setParam('e', v)}
-            countFor={(draft) => count({ ...filters, equipment: draft })}
-          />
-          <FilterSheet
-            title="Grupo muscular"
-            label="Músculos"
-            groups={MUSCLE_OPTION_GROUPS}
-            value={muscles}
-            onChange={(v) => setParam('m', v)}
-            countFor={(draft) => count({ ...filters, muscles: draft })}
-          />
-        </div>
-      </PageHeader>
-
+    <Page
+      header={
+        <PageHeader
+          title="Ejercicios"
+          eyebrow={
+            <>
+              Biblioteca · <span className="text-primary">{exercises.length}</span> ejercicios
+            </>
+          }
+          action={
+            <Button variant="tint" size="icon-lg" aria-label="Crear ejercicio" onClick={() => setCreating(true)}>
+              <Plus className="size-[22px]" />
+            </Button>
+          }
+        >
+          <SearchInput placeholder="Buscar ejercicio" value={q} onChange={(e) => setParam('q', [e.target.value])} />
+          <div className="grid grid-cols-2 gap-2.5">
+            <FilterSheet
+              title="Equipamiento"
+              label="Equipo"
+              groups={EQUIPMENT_OPTION_GROUPS}
+              value={equipment}
+              onChange={(v) => setParam('e', v)}
+              countFor={(draft) => count({ ...filters, equipment: draft })}
+            />
+            <FilterSheet
+              title="Grupo muscular"
+              label="Músculos"
+              groups={MUSCLE_OPTION_GROUPS}
+              value={muscles}
+              onChange={(v) => setParam('m', v)}
+              countFor={(draft) => count({ ...filters, muscles: draft })}
+            />
+          </div>
+        </PageHeader>
+      }
+    >
       {results.length === 0 && <p className="text-muted-foreground py-4 text-small">Sin resultados.</p>}
 
       <ul className="border-t">
@@ -102,6 +105,6 @@ export default function Exercises() {
           open(e) // confirma mostrando el ejercicio recién creado
         }}
       />
-    </div>
+    </Page>
   )
 }

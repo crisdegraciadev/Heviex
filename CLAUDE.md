@@ -128,6 +128,7 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 | Buscador | `SearchInput` (prompt `>` en el acento) |
 | Botón grande / táctil | `Button size="lg"` o `size="icon-lg"` (44px) |
 | Acción con acento suave (crear, filtro activo) | `Button variant="tint"` |
+| Pantalla (toda página) | `Page header={<PageHeader…/>}`: cabecera fija y solo el contenido con scroll; el documento no hace scroll (`pageScroller()` para leer/mover el scroll) |
 | Cabecera de página | `PageHeader` (`title`, `eyebrow` en mono, `action` a la derecha, hijos = buscador/filtros/pestañas; con `onBack` es subpágina: botón volver y título más pequeño) |
 | Título de sección | `SectionLabel` (mono, mayúsculas, gris) |
 | Pestañas dentro de una página | `Tabs`/`TabsList`/`TabsTrigger` de `ui/tabs.tsx` (variante `line` por defecto, ya con el estilo de la app); el `TabsList` va como hijo de `PageHeader` |
@@ -143,7 +144,7 @@ Navegación:
   la pestaña activa va en `?tab=`). Siguen dentro de `TabLayout`, y la pestaña de la barra sigue activa en las subpáginas.
 - Una lista que abre detalles guarda su estado para el "volver": búsqueda y filtros en la URL (`useSearchParams`, con `replace`)
   y scroll + primer render parcial con `useRestoredList(clave, altoFila)` (`lib/useRestoredList.ts`): `saveScroll()` antes de
-  navegar y pintar `results.slice(0, limit)`. El detalle hace `scrollTo(0, 0)` al entrar.
+  navegar y pintar `results.slice(0, limit)`. El detalle hace `pageScroller()?.scrollTo(0, 0)` al entrar.
 - `BottomSheet` es para acciones y selección (filtros, crear, elegir), no para ver detalle.
 - **Navegar siempre con `useAppNavigate()`** (`lib/navigation.ts`, View Transitions nativas): `push(paths.x)` al abrir un
   detalle (entra desde la derecha, 0,25 s), `back(fallback)` al volver, `tab(to)` entre pestañas (fundido de 0,1 s).
@@ -156,6 +157,8 @@ Arranque:
   Los datos van a la caché de TanStack Query (`ensureQueryData`): `useExercises()` los tiene en el primer render.
 
 Reglas móviles:
+- **Pantalla fija como app nativa**: `html/body` sin scroll y `#root` fijo (`index.css`); cada página con `Page`. Así la barra de
+  pestañas va en el flujo (sin `position: fixed`, que en PWAs de iOS 26 deja hueco abajo) y la barra de scroll sale solo en el contenido.
 - **Nunca `<select>` nativo ni desplegables**: opciones en `BottomSheet` (`FilterSheet`/`OptionGrid`).
 - Zonas seguras con `env(safe-area-inset-*)` (notch arriba, barra de inicio abajo); objetivos táctiles ≥ 44px.
 - Campos con letra ≥ 16px (`text-base`) o iOS hace zoom; `maximum-scale=1` ya está en `index.html`.

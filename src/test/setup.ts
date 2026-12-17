@@ -13,7 +13,7 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 }
-window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
+Element.prototype.scrollTo ??= () => {} // jsdom no lo implementa (Page hace scroll en su contenedor)
 Element.prototype.setPointerCapture ??= () => {}
 Element.prototype.releasePointerCapture ??= () => {}
 Element.prototype.hasPointerCapture ??= () => false

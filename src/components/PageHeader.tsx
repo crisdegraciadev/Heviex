@@ -25,7 +25,8 @@ export default function PageHeader({
   return (
     <header
       className={cn(
-        'bg-background sticky top-0 z-10 -mx-4 space-y-3 px-4 pt-[max(calc(env(safe-area-inset-top)+0.25rem),1rem)] pb-3',
+        // margen extra bajo el notch: iOS 26 desenfoca una franja algo más alta que la barra de estado
+        'bg-background shrink-0 space-y-3 px-4 pt-[max(calc(env(safe-area-inset-top)+0.75rem),1rem)] pb-3',
         className,
       )}
     >

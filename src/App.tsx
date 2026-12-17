@@ -25,12 +25,13 @@ const TABS = [
 function TabLayout() {
   const nav = useAppNavigate()
   return (
-    <>
-      <main className="mx-auto max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+5rem)]">
+    // pantalla fija: página arriba (con su propio scroll) y barra de pestañas abajo, sin position: fixed
+    <div className="flex h-full flex-col">
+      <main className="min-h-0 flex-1">
         <Outlet />
       </main>
       {/* nombre propio en las transiciones: la barra no se anima con la página */}
-      <nav className="bg-nav fixed inset-x-0 bottom-0 z-10 border-t [view-transition-name:tabbar] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+      <nav className="bg-nav shrink-0 border-t [view-transition-name:tabbar] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
         <ul className="mx-auto grid max-w-lg grid-cols-4">
           {TABS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
@@ -61,7 +62,7 @@ function TabLayout() {
           ))}
         </ul>
       </nav>
-    </>
+    </div>
   )
 }
 

@@ -160,10 +160,18 @@
     }
 }
 /* iOS PWA: sin rebote al hacer scroll ni zoom con doble toque */
+/* App de pantalla fija: el documento no hace scroll, solo el contenido de cada página (components/Page.tsx).
+   #root fijo a toda la pantalla: evita los fallos de iOS 26 con elementos fixed al fondo en PWAs instaladas. */
 html, body {
+  height: 100%;
+  overflow: hidden;
   overscroll-behavior: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+#root {
+  position: fixed;
+  inset: 0;
 }
 
 /* Alterna las dos fotos del ejercicio (inicio ↔ final) */

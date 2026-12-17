@@ -22,23 +22,43 @@ test('arranca con splash y abre la lista ya cargada', async ({ page }) => {
   await expect(page.getByText(/Biblioteca/)).toContainText('887')
 })
 
+// scroll del contenido de la página (el documento no hace scroll: components/Page.tsx)
+const scrollTop = (page: Page) => page.evaluate(() => document.querySelector('[data-page-scroll]')!.scrollTop)
+
+test('pantalla fija: solo la lista hace scroll; cabecera y barra de pestañas no se mueven', async ({ page }) => {
+  await page.goto('/ejercicios')
+  await expect(page.locator('main ul li')).toHaveCount(887) // lista completa (el primer render es parcial)
+  const title = page.getByRole('heading', { name: 'Ejercicios' })
+  const tabbar = page.getByRole('navigation')
+  const before = { title: (await title.boundingBox())!.y, tabbar: (await tabbar.boundingBox())! }
+  expect(before.tabbar.y + before.tabbar.height).toBe(844) // pegada al fondo, sin hueco
+
+  await page.mouse.move(195, 500)
+  await page.mouse.wheel(0, 1500)
+  await expect.poll(() => scrollTop(page)).toBeGreaterThan(1000)
+  expect(await page.evaluate(() => document.scrollingElement!.scrollTop)).toBe(0)
+  expect((await title.boundingBox())!.y).toBe(before.title)
+  expect((await tabbar.boundingBox())!.y).toBe(before.tabbar.y)
+})
+
 test('abrir y volver: animación en cada sentido y la lista recupera scroll y filtros', async ({ page }) => {
   await page.goto('/ejercicios?e=barbell')
   await expect(page.getByRole('button', { name: /Equipo/ })).toContainText('1')
   await expect(page.locator('main ul li')).toHaveCount(170) // lista completa (el primer render es parcial)
   await trackTransitions(page)
+  await page.mouse.move(195, 500) // la rueda sobre la lista, no sobre la cabecera
   await page.mouse.wheel(0, 1500)
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000)
-  const y = await page.evaluate(() => scrollY)
+  await expect.poll(() => scrollTop(page)).toBeGreaterThan(1000)
+  const y = await scrollTop(page)
 
   await page.locator('main ul li button').nth(20).click()
   await expect(page).toHaveURL(/\/ejercicios\/[^?]+$/)
   await expect(page.getByRole('tab', { name: 'Resumen' })).toHaveAttribute('data-state', 'active')
-  expect(await page.evaluate(() => scrollY)).toBe(0)
+  expect(await scrollTop(page)).toBe(0)
 
   await page.getByRole('button', { name: 'Volver' }).click()
   await expect(page).toHaveURL('/ejercicios?e=barbell')
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(y)
+  await expect.poll(() => scrollTop(page)).toBe(y)
   expect(await transitions(page)).toEqual(['forward', 'back'])
 })
 

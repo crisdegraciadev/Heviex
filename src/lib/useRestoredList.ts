@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { pageScroller } from '@/components/Page'
 
 const REST_DELAY = 350 // > duración de la animación de navegación
 
@@ -22,7 +23,7 @@ export function useRestoredList(key: string, rowHeight: number) {
     const y = sessionStorage.getItem(storageKey)
     if (!y) return
     sessionStorage.removeItem(storageKey)
-    window.scrollTo(0, Number(y))
+    pageScroller()?.scrollTo(0, Number(y))
   }, [storageKey])
-  return { limit, saveScroll: () => sessionStorage.setItem(storageKey, String(window.scrollY)) }
+  return { limit, saveScroll: () => sessionStorage.setItem(storageKey, String(pageScroller()?.scrollTop ?? 0)) }
 }
