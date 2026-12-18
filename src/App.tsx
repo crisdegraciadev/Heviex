@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router'
 import { QueryClientProvider } from '@tanstack/react-query'
+import { Toaster } from '@/components/ui/sonner'
 import { Dumbbell, House, ListChecks, User } from 'lucide-react'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import { NavTransitionDone, useAppNavigate } from '@/lib/navigation'
@@ -72,6 +73,7 @@ function TabLayout() {
 export function AppRoutes() {
   return (
     <>
+      <Toaster />
       {/* key data arrives preloaded (src/preload.ts): the fallback is almost never seen */}
       <Suspense fallback={null}>
         <Routes>
