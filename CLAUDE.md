@@ -139,9 +139,9 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
   |---|---|---|
   | `stack` | 4 | líneas de un mismo bloque de texto (nombre ↔ meta, título ↔ fecha) |
   | `row` | 8 | hermanos: filas de series, opciones, botones juntos, rejilla de filtros, botón justo tras una lista de filas |
-  | `group` | 12 | un elemento ↔ su contenido: miniatura ↔ texto, título de bloque ↔ su tabla, etiqueta ↔ campo, padding vertical de fila (`py-group`) |
+  | `group` | 12 | un elemento ↔ su contenido: miniatura ↔ texto, título de bloque ↔ su tabla, etiqueta ↔ campo, padding vertical de fila (`py-group`), acción que sigue a un formulario ("Añadir ejercicio") |
   | `gutter` | 16 | margen lateral de página y de hoja (`px-gutter`) |
-  | `section` | 24 | cabecera ↔ contenido (`pt-section`), entre secciones, vacíos, final de página (`pb-section`), acción suelta al final |
+  | `section` | 24 | cabecera ↔ contenido (`pt-section`), entre secciones, vacíos, final de página (`pb-section`), acción aislada al final de una página de lectura ("Eliminar rutina") |
   | `block` | 32 | entre bloques grandes repetidos: ejercicios de una rutina, entrenos del historial |
   Exentos: el interior de primitivas (`ui/*`, padding de campos y botones, celdas de tabla, badges), ajustes ópticos de 1–2 px
   (`-ml-3` del botón volver, offsets de la línea de tiempo), tamaños (`h-11`, `size-*`) y las zonas seguras.
@@ -168,6 +168,7 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 | Título de sección | `SectionLabel` (mono, mayúsculas, gris) |
 | Pestañas dentro de una página | `Tabs`/`TabsList`/`TabsTrigger` de `ui/tabs.tsx` (variante `line` por defecto, ya con el estilo de la app); el `TabsList` va como hijo de `PageHeader` |
 | Texto largo | `Textarea` (mismo aspecto que `Input`) |
+| Error de una acción (guardar, borrar…) | Toast de Sonner (`ui/sonner.tsx`, `<Toaster/>` en `AppRoutes`). Toda mutación fallida lo muestra sola (`toastMutationErrors` en `lib/queryClient.ts`): **no pintar errores en la página**. Mensajes en español; los de Supabase se traducen en `must()` |
 | Hoja desde abajo | `BottomSheet` (shadcn Drawer/vaul; `tall`, `header`, `footer` fijo). En el `footer`, botones con fondo (`default`/`secondary`/`destructive`), **nunca `ghost`**. Opciones dentro de una hoja sin separadores: filas espaciadas y la elegida con `bg-primary/10` |
 | Buscar en la biblioteca | `ExerciseSearch` (buscador + filtros Equipo/Músculos, `ExerciseFilters`): página Ejercicios (en la URL) y `ExercisePickerSheet` (en estado) |
 | Filtro | `FilterSheet`: botón con badge del nº activo → hoja con `OptionGrid`, borrador + "Eliminar filtros"/"Mostrar N resultados". Los filtros activos **no** se listan fuera de la hoja |

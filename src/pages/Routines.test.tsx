@@ -1,10 +1,12 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import * as routinesApi from '@/api/routines'
 import { screen, waitFor, within } from '@testing-library/react'
 import { renderApp } from '@/test/render'
 
 it('create, view, edit and delete a routine', async () => {
   const { user } = renderApp('/workout')
   expect(await screen.findByText(/Aún no tienes rutinas/)).toBeInTheDocument()
+  expect(screen.getByText(/Mis rutinas ·/)).toHaveTextContent('Mis rutinas · 0 rutinas')
 
   // create: name + exercise from the library with 2 sets (the 2nd copies the 1st)
   await user.click(screen.getAllByRole('button', { name: 'Crear rutina' })[0]) // header (+); the empty state has another one
@@ -24,6 +26,7 @@ it('create, view, edit and delete a routine', async () => {
   // list
   expect(await screen.findByRole('button', { name: /Torso/ })).toHaveTextContent('1 ejercicio · 2 series')
   expect(screen.getByTestId('url')).toHaveTextContent(/^\/workout$/)
+  expect(screen.getByText(/Mis rutinas ·/)).toHaveTextContent('Mis rutinas · 1 rutina')
 
   // detail
   await user.click(screen.getByRole('button', { name: /Torso/ }))
@@ -80,4 +83,32 @@ it('the exercise picker filters by equipment and muscle like the Exercises page'
   expect(rows.map((r) => r.textContent)).toEqual([expect.stringContaining('Bench Press')])
   await user.click(rows[0])
   expect(await screen.findByRole('region', { name: 'Bench Press' })).toBeInTheDocument()
+})
+
+it('a failed save shows the error as a toast and stays in the editor', async () => {
+  vi.spyOn(routinesApi, 'saveRoutine').mockRejectedValueOnce(new Error('Sin conexión'))
+  const { user } = renderApp('/workout/routines/new')
+  await user.type(await screen.findByRole('textbox', { name: 'Nombre de la rutina' }), 'Torso')
+  await user.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(await screen.findByText('Sin conexión')).toBeInTheDocument()
+  expect(screen.getByTestId('url')).toHaveTextContent('/workout/routines/new')
+})
+
+it('searches routines by name, ignoring accents, and keeps the search in the URL', async () => {
+  const { user } = renderApp('/workout')
+  for (const name of ['Pierna', 'Tracción']) {
+    await user.click((await screen.findAllByRole('button', { name: 'Crear rutina' }))[0])
+    await user.type(await screen.findByRole('textbox', { name: 'Nombre de la rutina' }), name)
+    await user.click(screen.getByRole('button', { name: 'Añadir ejercicio' }))
+    await user.click(await screen.findByRole('button', { name: /Bench Press/ }))
+    await user.click(screen.getByRole('button', { name: 'Guardar' }))
+    await screen.findByRole('button', { name: new RegExp(name) })
+  }
+  await user.type(screen.getByRole('searchbox', { name: 'Buscar rutina' }), 'traccion')
+  expect(screen.getByRole('button', { name: /Tracción/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Pierna/ })).not.toBeInTheDocument()
+  expect(screen.getByTestId('url')).toHaveTextContent('/workout?q=traccion')
+  await user.clear(screen.getByRole('searchbox', { name: 'Buscar rutina' }))
+  await user.type(screen.getByRole('searchbox', { name: 'Buscar rutina' }), 'zzz')
+  expect(screen.getByText('Sin resultados.')).toBeInTheDocument()
 })

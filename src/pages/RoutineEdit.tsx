@@ -58,9 +58,10 @@ function Editor({ routine }: { routine?: Routine }) {
         </PageHeader>
       }
     >
-      <div className="space-y-section pt-section pb-section">
-        {/* `block` between exercises; "Añadir ejercicio" at `section` from the last one */}
-        <div className="space-y-block empty:hidden">
+      <div className="space-y-group pb-section">
+        {/* `block` between exercises; "Añadir ejercicio" follows the form at `group` (from the last exercise,
+            or from the name when there are none) */}
+        <div className="space-y-block pt-section empty:hidden">
           {draft.exercises.map((ex, i) => (
             <RoutineExerciseEditor
               key={ex.id}
@@ -73,11 +74,6 @@ function Editor({ routine }: { routine?: Routine }) {
         <Button size="lg" className="w-full" onClick={() => setPicking(true)}>
           <Plus /> Añadir ejercicio
         </Button>
-        {save.error && (
-          <p role="alert" className="text-destructive text-small">
-            {save.error.message}
-          </p>
-        )}
       </div>
       <ExercisePickerSheet
         open={picking}
