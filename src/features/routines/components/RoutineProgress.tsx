@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import OptionsSheet from '@/components/OptionsSheet'
 import Segmented from '@/components/Segmented'
+import { Button } from '@/components/ui/button'
 import { METRICS, RANGES, routineProgress, type Metric, type Range } from '@/features/routines/progress'
 import { useWorkouts } from '@/features/workout/queries'
 import { formatNumber } from '@/lib/format'
@@ -16,6 +19,7 @@ export default function RoutineProgress({ routineId }: { routineId: string }) {
   const [metric, setMetric] = useState<Metric>('volume')
   const [range, setRange] = useState<Range>('quarter')
   const [active, setActive] = useState<number | null>(null)
+  const [picking, setPicking] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(340)
   useEffect(() => {
@@ -49,20 +53,32 @@ export default function RoutineProgress({ routineId }: { routineId: string }) {
 
   return (
     <section aria-label="Progreso de la rutina" className="space-y-group">
-      <Segmented label="Métrica" options={METRICS} value={metric} onChange={(m) => (setMetric(m), setActive(null))} />
-
-      {shown ? (
-        <div>
-          <p className="font-mono text-title tabular-nums">
-            {formatNumber(shown.value)} <span className="text-muted-foreground text-label uppercase">{unit}</span>
-          </p>
-          <p className="text-muted-foreground mt-stack font-mono text-label uppercase">
-            {active != null || change == null ? shortDate(shown.date) : `${change >= 0 ? '+' : ''}${change} % desde ${shortDate(points[0].date)}`}
-          </p>
-        </div>
-      ) : (
-        <p className="text-muted-foreground text-small">Aún no has hecho esta rutina en este periodo. Aquí verás cómo progresas.</p>
-      )}
+      <div className="flex items-start justify-between gap-group">
+        {shown ? (
+          <div>
+            <p className="font-mono text-body font-bold tabular-nums">
+              {formatNumber(shown.value)} <span className="text-muted-foreground text-label uppercase">{unit}</span>
+            </p>
+            <p className="text-muted-foreground mt-stack font-mono text-label uppercase">
+              {active != null || change == null
+                ? shortDate(shown.date)
+                : `${change >= 0 ? '+' : ''}${change} % desde ${shortDate(points[0].date)}`}
+            </p>
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-small">Aún no has hecho esta rutina en este periodo. Aquí verás cómo progresas.</p>
+        )}
+        {/* period: a choice in a sheet, next to the figure it changes */}
+        <Button
+          variant="outline"
+          size="lg"
+          className="shrink-0 font-mono text-control uppercase"
+          aria-label="Periodo"
+          onClick={() => setPicking(true)}
+        >
+          {RANGES.find((r) => r.value === range)!.label} <ChevronDown />
+        </Button>
+      </div>
 
       <div ref={box} className="relative">
         {points.length > 0 && (
@@ -73,7 +89,7 @@ export default function RoutineProgress({ routineId }: { routineId: string }) {
             aria-label={`${METRICS.find((m) => m.value === metric)!.label} por entreno`}
             className="block touch-none select-none"
             onPointerDown={pick}
-            onPointerMove={(e) => e.buttons || e.pointerType === 'mouse' ? pick(e) : undefined}
+            onPointerMove={(e) => (e.buttons || e.pointerType === 'mouse' ? pick(e) : undefined)}
             onPointerLeave={() => setActive(null)}
           >
             {/* recessive grid: bottom, middle and top of the scale, labelled on the left */}
@@ -85,7 +101,12 @@ export default function RoutineProgress({ routineId }: { routineId: string }) {
                 </text>
               </g>
             ))}
-            <text x={x(0)} y={H - 4} textAnchor={points.length === 1 ? 'middle' : 'start'} className="fill-muted-foreground font-mono text-micro">
+            <text
+              x={x(0)}
+              y={H - 4}
+              textAnchor={points.length === 1 ? 'middle' : 'start'}
+              className="fill-muted-foreground font-mono text-micro"
+            >
               {shortDate(points[0].date)}
             </text>
             {points.length > 1 && (
@@ -93,7 +114,9 @@ export default function RoutineProgress({ routineId }: { routineId: string }) {
                 {shortDate(last!.date)}
               </text>
             )}
-            {active != null && <line x1={x(active)} x2={x(active)} y1={PAD.top} y2={H - PAD.bottom} className="stroke-muted-foreground" strokeWidth={1} />}
+            {active != null && (
+              <line x1={x(active)} x2={x(active)} y1={PAD.top} y2={H - PAD.bottom} className="stroke-muted-foreground" strokeWidth={1} />
+            )}
             <polyline
               points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')}
               fill="none"
@@ -103,7 +126,14 @@ export default function RoutineProgress({ routineId }: { routineId: string }) {
               strokeLinecap="round"
             />
             {points.map((p, i) => (
-              <circle key={p.date} cx={x(i)} cy={y(p.value)} r={i === active ? 5 : 4} className="fill-primary stroke-background" strokeWidth={2} />
+              <circle
+                key={p.date}
+                cx={x(i)}
+                cy={y(p.value)}
+                r={i === active ? 5 : 4}
+                className="fill-primary stroke-background"
+                strokeWidth={2}
+              />
             ))}
           </svg>
         )}
@@ -122,7 +152,14 @@ export default function RoutineProgress({ routineId }: { routineId: string }) {
         </table>
       </div>
 
-      <Segmented label="Periodo" options={RANGES} value={range} onChange={(r) => (setRange(r), setActive(null))} />
+      <Segmented label="Métrica" options={METRICS} value={metric} onChange={(m) => (setMetric(m), setActive(null))} />
+
+      <OptionsSheet
+        open={picking}
+        onOpenChange={setPicking}
+        title="Periodo"
+        options={RANGES.map((r) => ({ label: r.label, selected: r.value === range, onSelect: () => (setRange(r.value), setActive(null)) }))}
+      />
     </section>
   )
 }

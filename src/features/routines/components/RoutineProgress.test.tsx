@@ -30,7 +30,8 @@ it('shows the latest value and its change, by metric and range', async () => {
   await user.click(screen.getByRole('radio', { name: 'Duración' }))
   expect(screen.getByText('50')).toBeInTheDocument()
 
-  await user.click(screen.getByRole('radio', { name: 'Siempre' }))
+  await user.click(screen.getByRole('button', { name: 'Periodo' }))
+  await user.click(await screen.findByRole('button', { name: 'Siempre' }))
   expect(screen.getByText(/\+25 % desde/)).toBeInTheDocument() // 40 → 50 min
   expect(within(screen.getByRole('table', { hidden: true })).getAllByRole('row', { hidden: true })).toHaveLength(3)
 })
