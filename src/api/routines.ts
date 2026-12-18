@@ -13,13 +13,23 @@ export async function listRoutines(): Promise<Routine[]> {
   return readLocalRoutines().sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
+const DUPLICATE = 'Ya tienes una rutina con ese nombre'
+
 /** Creates the routine if its id doesn't exist; otherwise replaces it */
 export async function saveRoutine(routine: Routine): Promise<void> {
   const clean = { ...routine, name: routine.name.trim().slice(0, 80) }
   if (!clean.name) throw new Error('El nombre es obligatorio')
+  if (!clean.exercises.length) throw new Error('Añade al menos un ejercicio')
+  const key = (name: string) => name.trim().toLowerCase() // same rule as the DB unique index
+  if ((await listRoutines()).some((r) => r.id !== clean.id && key(r.name) === key(clean.name)))
+    throw new Error(DUPLICATE)
   if (db) {
     const row = { id: clean.id, created_at: clean.createdAt, data: clean }
-    return void must(await db.from('routines').upsert(row, { onConflict: 'user_id,id' }))
+    // the DB enforces the same rules (supabase/migrations/*_routine_constraints.sql), e.g. two devices saving at once
+    return void must(await db.from('routines').upsert(row, { onConflict: 'user_id,id' }), {
+      '23505': DUPLICATE,
+      '23514': 'La rutina necesita nombre y al menos un ejercicio',
+    })
   }
   const list = readLocalRoutines()
   const i = list.findIndex((r) => r.id === clean.id)

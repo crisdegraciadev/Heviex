@@ -59,7 +59,7 @@ describe('api: workouts and history', () => {
 })
 
 describe('api: routines', () => {
-  const routine = (id: string, createdAt: string, name = 'Pierna') => ({ id, name, createdAt, exercises: [] })
+  const routine = (id: string, createdAt: string, name = 'Pierna') => ({ id, name, createdAt, exercises: [{ id: 'x', exerciseId: 'Bench_Press', sets: [] }] })
 
   it('creates (newest first), replaces by id and deletes', async () => {
     await saveRoutine(routine('a', '2026-01-01T00:00:00Z'))
@@ -71,6 +71,13 @@ describe('api: routines', () => {
 
     await deleteRoutine('b')
     expect((await listRoutines()).map((r) => r.id)).toEqual(['a'])
+  })
+
+  it('rejects a routine without exercises or with a repeated name (ignoring case and spaces)', async () => {
+    await expect(saveRoutine({ ...routine('c', '2026-01-01T00:00:00Z'), exercises: [] })).rejects.toThrow('Añade al menos un ejercicio')
+    await saveRoutine(routine('a', '2026-01-01T00:00:00Z', 'Pierna'))
+    await expect(saveRoutine(routine('b', '2026-01-02T00:00:00Z', ' pierna '))).rejects.toThrow('Ya tienes una rutina con ese nombre')
+    await saveRoutine(routine('a', '2026-01-01T00:00:00Z', 'PIERNA')) // renaming itself is fine
   })
 
   it('rejects a routine without a name', async () => {

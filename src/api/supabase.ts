@@ -8,12 +8,15 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 
 export const db = url && key ? createClient(url, key) : null
 
-/** Returns the data of a Supabase response or throws its error */
-export function must<T>({ data, error }: { data?: T | null; error: { message: string } | null }): T {
+/** Returns the data of a Supabase response or throws its error. `messages`: Spanish message per Postgres error code */
+export function must<T>(
+  { data, error }: { data?: T | null; error: { message: string; code?: string } | null },
+  messages: Record<string, string> = {},
+): T {
   // the server's message is technical and in English: the user sees a Spanish one, the original goes to the console
   if (error) {
     console.error(error)
-    throw new Error('No se ha podido conectar con el servidor', { cause: error })
+    throw new Error((error.code && messages[error.code]) || 'No se ha podido conectar con el servidor', { cause: error })
   }
   return data as T // without error Supabase always returns data (null only on writes, which don't use it)
 }
