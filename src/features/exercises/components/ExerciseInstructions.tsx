@@ -7,16 +7,16 @@ import type { Exercise } from '@/types'
 export default function ExerciseInstructions({ exercise }: { exercise: Exercise }) {
   return (
     // without a photo (e.g. custom) the first section needs its top margin
-    <div className="space-y-8 pb-6 [&>section:first-child]:pt-6">
+    <div className="space-y-section pb-section [&>section:first-child]:pt-section">
       {/* full bleed: edge to edge of the screen */}
-      <ExercisePoses exercise={exercise} className="-mx-4 rounded-none" />
+      <ExercisePoses exercise={exercise} className="-mx-gutter rounded-none" />
 
       <section>
         <SectionLabel>Cómo se hace</SectionLabel>
         {exercise.instructions.length > 0 ? (
-          <ol className="space-y-4">
+          <ol className="space-y-group">
             {exercise.instructions.map((step, i) => (
-              <li key={i} className="flex gap-3">
+              <li key={i} className="flex gap-group">
                 <span className="text-primary pt-0.5 font-mono text-label font-bold">{String(i + 1).padStart(2, '0')}</span>
                 <p className="text-body">{step}</p>
               </li>

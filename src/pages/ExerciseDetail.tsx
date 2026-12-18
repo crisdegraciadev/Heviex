@@ -42,7 +42,7 @@ export default function ExerciseDetail() {
             action={exercise.custom && <CustomBadge />}
           >
             {/* full bleed: the line and tabs go edge to edge */}
-            <TabsList className="-mx-4 w-[calc(100%+2rem)]">
+            <TabsList className="-mx-gutter w-[calc(100%+2rem)]">
               <TabsTrigger value="summary">Resumen</TabsTrigger>
               <TabsTrigger value="history">Historial</TabsTrigger>
               <TabsTrigger value="instructions">Indicaciones</TabsTrigger>

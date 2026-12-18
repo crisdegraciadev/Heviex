@@ -12,6 +12,15 @@
     --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
     --color-nav: var(--nav);
 
+    /* Heviex spacing scale: layout spacing (margins, gaps, page/section padding) uses ONLY these names
+       (gap-row, space-y-block, px-gutter, pt-section…). Component internals (ui/*, field padding, table cells) are exempt. */
+    --spacing-stack: 0.25rem; /* 4 · lines of one text stack (name ↔ meta) */
+    --spacing-row: 0.5rem; /* 8 · sibling controls and rows (set rows, buttons side by side, list of options) */
+    --spacing-group: 0.75rem; /* 12 · an element ↔ its own content (thumb ↔ text, heading ↔ its table, row padding) */
+    --spacing-gutter: 1rem; /* 16 · page and sheet side padding */
+    --spacing-section: 1.5rem; /* 24 · header ↔ content, between sections, empty states */
+    --spacing-block: 2rem; /* 32 · between repeated big blocks (exercises of a routine, workouts in the history) */
+
     /* Heviex type scale: use ONLY these sizes (text-display… text-micro).
        Sans: display/title/heading/body/small. Uppercase mono: control/label/micro (tracking included). */
     --text-display: 2rem; /* 32 · page title */

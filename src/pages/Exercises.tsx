@@ -73,7 +73,7 @@ export default function Exercises() {
         </PageHeader>
       }
     >
-      {results.length === 0 && <p className="text-muted-foreground py-4 text-small">Sin resultados.</p>}
+      {results.length === 0 && <p className="text-muted-foreground py-section text-small">Sin resultados.</p>}
 
       <ul className="border-t">
         {results.slice(0, list.limit).map((e) => (

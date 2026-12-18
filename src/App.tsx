@@ -33,7 +33,7 @@ function TabLayout() {
         <Outlet />
       </main>
       {/* own name in transitions: the bar doesn't animate with the page */}
-      <nav className="bg-nav shrink-0 border-t [view-transition-name:tabbar] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
+      <nav className="bg-nav shrink-0 border-t [view-transition-name:tabbar] pt-row pb-[max(env(safe-area-inset-bottom),0.5rem)]">
         <ul className="mx-auto grid max-w-lg grid-cols-4">
           {TABS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
@@ -46,7 +46,7 @@ function TabLayout() {
                 }}
                 className={({ isActive }) =>
                   cn(
-                    'flex flex-col items-center gap-1 py-1 font-mono text-micro uppercase',
+                    'flex flex-col items-center gap-stack py-1 font-mono text-micro uppercase',
                     isActive ? 'text-primary font-bold' : 'text-muted-foreground font-medium',
                   )
                 }

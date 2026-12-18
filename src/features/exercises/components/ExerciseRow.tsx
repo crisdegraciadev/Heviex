@@ -8,10 +8,10 @@ export default function ExerciseRow({ exercise, onClick }: { exercise: Exercise;
   const muscles = exercise.primaryMuscles.map((m) => MUSCLES[m] ?? m).join(', ')
   const equipment = exercise.equipment ? (EQUIPMENT[exercise.equipment] ?? exercise.equipment) : null
   return (
-    <button type="button" className="flex w-full items-center gap-3.5 border-b py-3 text-left" onClick={onClick}>
+    <button type="button" className="flex w-full items-center gap-group border-b py-group text-left" onClick={onClick}>
       <ExerciseThumb exercise={exercise} />
-      <span className="min-w-0 flex-1 space-y-1">
-        <span className="flex min-w-0 items-center gap-2">
+      <span className="min-w-0 flex-1 space-y-stack">
+        <span className="flex min-w-0 items-center gap-row">
           <span className="text-body truncate font-bold">{exercise.name}</span>
           {exercise.custom && <CustomBadge />}
         </span>

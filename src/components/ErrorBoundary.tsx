@@ -12,7 +12,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
   render() {
     if (!this.state.error) return this.props.children
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-8 text-center">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-group px-gutter text-center">
         <p className="text-heading">Algo ha fallado</p>
         <p className="text-muted-foreground text-small">{this.state.error.message}</p>
         <Button size="lg" onClick={() => location.reload()}>

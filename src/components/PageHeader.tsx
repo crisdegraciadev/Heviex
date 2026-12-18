@@ -26,11 +26,11 @@ export default function PageHeader({
     <header
       className={cn(
         // extra margin under the notch: iOS 26 blurs a strip slightly taller than the status bar
-        'bg-background shrink-0 space-y-3 px-4 pt-[max(calc(env(safe-area-inset-top)+0.75rem),1rem)] pb-3',
+        'bg-background shrink-0 space-y-group px-gutter pt-[max(calc(env(safe-area-inset-top)+0.75rem),1rem)] pb-group',
         className,
       )}
     >
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex items-end justify-between gap-group">
         {/* on subpages the back button goes on the left, centered against the title */}
         <div className="flex min-w-0 items-center">
           {onBack && (

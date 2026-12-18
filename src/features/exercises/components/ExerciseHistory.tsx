@@ -11,7 +11,7 @@ const bestIndex = (sets: WorkoutSet[]) =>
     return better > 0 ? i : best
   }, 0)
 
-const cols = 'grid grid-cols-[1fr_3.5rem_3.5rem] items-baseline gap-x-3'
+const cols = 'grid grid-cols-[1fr_3.5rem_3.5rem] items-baseline gap-x-group'
 
 // "Historial" tab: each workout with this exercise and its sets
 export default function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
@@ -19,21 +19,23 @@ export default function ExerciseHistory({ exerciseId }: { exerciseId: string }) 
 
   if (!entries) return null
   if (!entries.length)
-    return <p className="text-muted-foreground pt-6 text-small">Aún no has hecho este ejercicio. Aquí verás tus series de cada entreno.</p>
+    return (
+      <p className="text-muted-foreground pt-section text-small">Aún no has hecho este ejercicio. Aquí verás tus series de cada entreno.</p>
+    )
 
   return (
-    <ul className="pt-5 pb-6">
+    <ul className="pt-section pb-section">
       {entries.map(({ workout, sets }, n) => {
         const best = bestIndex(sets)
         return (
           // timeline: an accent dot per workout, joined by a thin vertical line
-          <li key={workout.id} className="relative pb-8 pl-6 last:pb-0">
+          <li key={workout.id} className="relative pb-block pl-6 last:pb-0">
             <span aria-hidden className="bg-primary absolute top-[7px] left-0 size-2.5 rounded-full" />
             {n < entries.length - 1 && <span aria-hidden className="bg-border absolute top-6 -bottom-[3px] left-[4.5px] w-px" />}
             <h3 className="text-heading truncate">{workout.name}</h3>
-            <p className="text-muted-foreground mt-0.5 font-mono text-label uppercase">{formatDate(workout.startedAt)}</p>
+            <p className="text-muted-foreground mt-stack font-mono text-label uppercase">{formatDate(workout.startedAt)}</p>
 
-            <div className="mt-3">
+            <div className="mt-group">
               <div className={cn(cols, 'text-muted-foreground px-3 pb-1 font-mono text-micro uppercase')}>
                 <span>Serie</span>
                 <span className="text-center">Kg</span>

@@ -28,9 +28,9 @@ export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
         <ul>
           {notes.map((n) => (
             <li key={n.id}>
-              <button type="button" onClick={() => open(n)} className="flex w-full gap-3 py-2 text-left">
+              <button type="button" onClick={() => open(n)} className="flex w-full gap-group py-row text-left">
                 <Pin className="text-primary mt-1 size-4 shrink-0 rotate-45" aria-hidden />
-                <span className="min-w-0 space-y-0.5">
+                <span className="min-w-0 space-y-stack">
                   <span className="line-clamp-4 block text-body whitespace-pre-wrap">{n.text}</span>
                   <span className="text-muted-foreground block font-mono text-label uppercase">{formatDate(n.updatedAt)}</span>
                 </span>
@@ -42,7 +42,7 @@ export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
         <p className="text-muted-foreground text-small">Ajustes de la máquina, agarre, sensaciones… lo que quieras recordar.</p>
       )}
 
-      <Button variant="tint" size="lg" className="mt-4 w-full" onClick={() => open({ id: uid(), text: '', updatedAt: '' })}>
+      <Button variant="tint" size="lg" className="mt-row w-full" onClick={() => open({ id: uid(), text: '', updatedAt: '' })}>
         <Plus /> Añadir nota
       </Button>
 
@@ -71,8 +71,7 @@ export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
               className="flex-1"
               disabled={!draft.trim()}
               onClick={() =>
-                editing &&
-                save.mutate({ ...editing, text: draft.trim(), updatedAt: new Date().toISOString() }, { onSuccess: close })
+                editing && save.mutate({ ...editing, text: draft.trim(), updatedAt: new Date().toISOString() }, { onSuccess: close })
               }
             >
               Guardar
@@ -80,13 +79,7 @@ export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
           </>
         }
       >
-        <Textarea
-          aria-label="Nota"
-          autoFocus
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Escribe tu nota…"
-        />
+        <Textarea aria-label="Nota" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Escribe tu nota…" />
       </BottomSheet>
     </>
   )

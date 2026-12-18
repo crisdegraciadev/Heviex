@@ -12,14 +12,14 @@ export default function ExerciseSummary({ exercise }: { exercise: Exercise }) {
   ].filter((r) => r.value) // no data, no line
   return (
     // without a photo (e.g. custom) the card needs its top margin
-    <div className="space-y-4 pb-6 [&>dl:first-child]:mt-6">
+    <div className="space-y-section pb-section [&>dl:first-child]:mt-section">
       {/* full bleed, same as in Indicaciones */}
-      <ExercisePoses exercise={exercise} className="-mx-4 rounded-none" />
+      <ExercisePoses exercise={exercise} className="-mx-gutter rounded-none" />
 
       {/* compact card: one line per field */}
-      <dl className="text-small space-y-1.5">
+      <dl className="text-small space-y-row">
         {rows.map((r) => (
-          <div key={r.label} className="flex items-baseline gap-2">
+          <div key={r.label} className="flex items-baseline gap-row">
             <dt className="text-muted-foreground shrink-0 font-mono text-label uppercase">{r.label}</dt>
             <dd className={r.accent ? 'text-primary font-semibold' : undefined}>{r.value}</dd>
           </div>

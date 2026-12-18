@@ -8,8 +8,14 @@ export default function Page({ header, children, className }: { header: ReactNod
   return (
     <div className="mx-auto flex h-full w-full max-w-lg flex-col">
       {header}
-      <div data-page-scroll className={cn(// opaque background: iOS picks the scrollbar color from the container background (transparent → dark bar)
-        'bg-background min-h-0 flex-1 overflow-y-auto overscroll-contain px-4', className)}>
+      <div
+        data-page-scroll
+        className={cn(
+          // opaque background: iOS picks the scrollbar color from the container background (transparent → dark bar)
+          'bg-background min-h-0 flex-1 overflow-y-auto overscroll-contain px-gutter',
+          className,
+        )}
+      >
         {children}
       </div>
     </div>

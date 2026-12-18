@@ -11,5 +11,5 @@ export default function SectionLabel({
   className?: string
   children: ReactNode
 }) {
-  return <Tag className={cn('text-muted-foreground mb-3 block font-mono text-label uppercase', className)}>{children}</Tag>
+  return <Tag className={cn('text-muted-foreground mb-group block font-mono text-label uppercase', className)}>{children}</Tag>
 }

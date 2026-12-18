@@ -50,9 +50,9 @@ export default function CreateExerciseSheet({
         </>
       }
     >
-      <div className="space-y-7">
+      <div className="space-y-section">
         <label className="block">
-          <SectionLabel as="span" className="mb-2">Nombre</SectionLabel>
+          <SectionLabel as="span">Nombre</SectionLabel>
           <Input value={name} maxLength={80} placeholder="Press cerrado en multipower" onChange={(e) => setName(e.target.value)} />
         </label>
         <div>

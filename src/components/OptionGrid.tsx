@@ -17,11 +17,11 @@ export default function OptionGrid({
   onToggle: (value: string) => void
 }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-section">
       {groups.map((g, i) => (
         <section key={g.label ?? i}>
           {g.label && <SectionLabel>{g.label}</SectionLabel>}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-row">
             {g.options.map((o) => {
               const on = selected.includes(o.value)
               return (
@@ -31,7 +31,7 @@ export default function OptionGrid({
                   aria-pressed={on}
                   onClick={() => onToggle(o.value)}
                   className={cn(
-                    'bg-muted flex min-h-16 items-center gap-3 rounded-lg border p-2.5 text-left text-small leading-tight font-semibold transition-colors',
+                    'bg-muted flex min-h-16 items-center gap-group rounded-lg border p-2.5 text-left text-small leading-tight font-semibold transition-colors',
                     on ? 'border-primary bg-primary/15' : 'border-transparent',
                   )}
                 >

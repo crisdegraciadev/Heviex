@@ -23,7 +23,7 @@ export default function ExerciseSearch({
         value={value.q}
         onChange={(e) => onChange({ ...value, q: e.target.value })}
       />
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-row">
         <FilterSheet
           title="Equipamiento"
           label="Equipo"

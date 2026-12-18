@@ -5,9 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import ExerciseRow from '@/features/exercises/components/ExerciseRow'
 import SearchInput from '@/components/SearchInput'
-import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import BottomSheet from '@/components/BottomSheet'
 import { setActiveWorkout, useActiveWorkout } from '@/features/workout/activeWorkout'
 import { useExercises } from '@/features/exercises/queries'
@@ -64,9 +62,7 @@ export default function ActiveWorkout() {
   const restLeft = restEndsAt && restEndsAt > now ? restEndsAt - now : null
 
   async function finish() {
-    const exercises = workout!.exercises
-      .map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) }))
-      .filter((e) => e.sets.length > 0)
+    const exercises = workout!.exercises.map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) })).filter((e) => e.sets.length > 0)
     await saveWorkout.mutateAsync({ ...workout!, exercises, finishedAt: new Date().toISOString() })
     setActiveWorkout(null)
     navigate(paths.home)
@@ -74,8 +70,8 @@ export default function ActiveWorkout() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <header className="bg-background/95 sticky top-0 z-10 border-b px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 backdrop-blur">
-        <div className="flex items-center justify-between gap-2">
+      <header className="bg-background/95 sticky top-0 z-10 border-b px-gutter pt-[max(env(safe-area-inset-top),0.75rem)] pb-group backdrop-blur">
+        <div className="flex items-center justify-between gap-row">
           <Button variant="ghost" size="icon" onClick={() => navigate(paths.home)} aria-label="Volver">
             <ChevronLeft />
           </Button>
@@ -85,17 +81,17 @@ export default function ActiveWorkout() {
           </Button>
         </div>
         <input
-          className="mt-2 w-full bg-transparent text-xl font-bold outline-none"
+          className="mt-group w-full bg-transparent text-xl font-bold outline-none"
           value={workout.name}
           onChange={(e) => update((w) => ({ ...w, name: e.target.value }))}
         />
-        <div className="text-muted-foreground flex gap-4 text-xs">
+        <div className="text-muted-foreground flex gap-group text-xs">
           <span>Volumen {volume(workout).toLocaleString('es-ES')} kg</span>
           <span>Series {doneSets}</span>
         </div>
       </header>
 
-      <main className="space-y-6 px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+6rem)]">
+      <main className="space-y-block px-gutter pt-section pb-[calc(env(safe-area-inset-bottom)+6rem)]">
         {workout.exercises.map((ex) => (
           <ExerciseBlock
             key={ex.id}
@@ -109,18 +105,14 @@ export default function ActiveWorkout() {
         <Button className="w-full" variant="secondary" onClick={() => setPickerOpen(true)}>
           <Plus /> Añadir ejercicio
         </Button>
-        <Button
-          className="w-full"
-          variant="ghost"
-          onClick={() => setFinishOpen(true)}
-        >
+        <Button className="w-full" variant="ghost" onClick={() => setFinishOpen(true)}>
           Terminar o descartar entreno
         </Button>
       </main>
 
       {restLeft && (
-        <div className="bg-card fixed inset-x-0 bottom-0 z-10 border-t px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-          <div className="mx-auto flex max-w-lg items-center justify-between gap-2">
+        <div className="bg-card fixed inset-x-0 bottom-0 z-10 border-t px-gutter pt-group pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-row">
             <Button variant="secondary" size="sm" onClick={() => setRestEndsAt((t) => t! - 15_000)}>
               −15
             </Button>
@@ -145,9 +137,7 @@ export default function ActiveWorkout() {
           <DialogHeader>
             <DialogTitle>¿Terminar entreno?</DialogTitle>
             <DialogDescription>
-              {doneSets
-                ? 'Se guardarán solo las series completadas.'
-                : 'No hay series completadas: no hay nada que guardar.'}
+              {doneSets ? 'Se guardarán solo las series completadas.' : 'No hay series completadas: no hay nada que guardar.'}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -180,14 +170,14 @@ function ExerciseBlock({
 
   return (
     <section>
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-group flex items-center justify-between">
         <h2 className="text-primary font-semibold">{name}</h2>
         <Button variant="ghost" size="icon-sm" onClick={() => onChange(() => null)} aria-label="Quitar ejercicio">
           <Trash2 />
         </Button>
       </div>
 
-      <div className="text-muted-foreground grid grid-cols-[2rem_1fr_1fr_2.5rem_2rem] gap-2 px-1 text-xs font-medium">
+      <div className="text-muted-foreground grid grid-cols-[2rem_1fr_1fr_2.5rem_2rem] gap-row px-1 text-xs font-medium">
         <span>SERIE</span>
         <span className="text-center">KG</span>
         <span className="text-center">REPS</span>
@@ -198,10 +188,7 @@ function ExerciseBlock({
       {ex.sets.map((s, i) => (
         <div
           key={s.id}
-          className={cn(
-            'grid grid-cols-[2rem_1fr_1fr_2.5rem_2rem] items-center gap-2 rounded-md px-1 py-1',
-            s.done && 'bg-green-500/15',
-          )}
+          className={cn('grid grid-cols-[2rem_1fr_1fr_2.5rem_2rem] items-center gap-row rounded-md px-1 py-1', s.done && 'bg-green-500/15')}
         >
           <span className="text-center text-sm font-medium">{i + 1}</span>
           <NumberInput value={s.weight} decimal onValue={(weight) => setField(s.id, { weight })} />
@@ -229,7 +216,7 @@ function ExerciseBlock({
       <Button
         variant="secondary"
         size="sm"
-        className="mt-2 w-full"
+        className="mt-row w-full"
         onClick={() =>
           onChange((e) => {
             const last = e.sets.at(-1)
