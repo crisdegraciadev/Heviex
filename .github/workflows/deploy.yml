@@ -1,5 +1,5 @@
-# Publica en GitHub Pages (https://crisdegraciadev.github.io/Heviex/) en cada push a main,
-# solo si pasa todo: build, lint, Vitest y Playwright (npm run check).
+# Publishes to GitHub Pages (https://crisdegraciadev.github.io/Heviex/) on every push to main,
+# only if everything passes: build, lint, Vitest and Playwright (npm run check).
 name: Deploy
 
 on:
@@ -27,8 +27,13 @@ jobs:
           cache: npm
       - run: npm ci
         env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 # los e2e usan el Chrome que ya trae el runner
-      - run: npm run check
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 # e2e uses the Chrome the runner already ships
+      - run: npm run check # build, lint and tests without backend (local mode)
+      # final build, with Supabase (Settings → Secrets and variables → Actions → Variables)
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

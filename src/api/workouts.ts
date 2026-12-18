@@ -1,25 +1,32 @@
 import { readJson, writeJson } from '@/api/storage'
+import { db, must } from '@/api/supabase'
 import type { Workout, WorkoutSet } from '@/types'
 
-// Entrenos terminados (el que está en curso vive en features/workout/activeWorkout.ts)
+// Finished workouts (the one in progress lives in features/workout/activeWorkout.ts)
 
-const KEY = 'heviex.workouts'
-const read = () => readJson<Workout[]>(KEY, [])
+export const WORKOUTS_KEY = 'heviex.workouts'
+export const readLocalWorkouts = () => readJson<Workout[]>(WORKOUTS_KEY, [])
 
 export async function listWorkouts(): Promise<Workout[]> {
-  return read().sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+  if (db) return must(await db.from('workouts').select('data').order('started_at', { ascending: false })).map((r) => r.data as Workout)
+  return readLocalWorkouts().sort((a, b) => b.startedAt.localeCompare(a.startedAt))
 }
 
 export async function saveWorkout(workout: Workout): Promise<void> {
-  writeJson(KEY, [workout, ...read().filter((w) => w.id !== workout.id)])
+  if (db) {
+    const row = { id: workout.id, started_at: workout.startedAt, data: workout }
+    return void must(await db.from('workouts').upsert(row, { onConflict: 'user_id,id' }))
+  }
+  writeJson(WORKOUTS_KEY, [workout, ...readLocalWorkouts().filter((w) => w.id !== workout.id)])
 }
 
 export type ExerciseHistoryEntry = { workout: Workout; sets: WorkoutSet[] }
 
-/** Series de un ejercicio en cada entrenamiento, el más reciente primero */
+/** Sets of an exercise in each workout, newest first
+ * ponytail: filters all workouts on the client; with hundreds, filter in the DB (data->exercises @> …) */
 export async function listExerciseHistory(exerciseId: string): Promise<ExerciseHistoryEntry[]> {
   return (await listWorkouts()).flatMap((workout) => {
-    // un ejercicio puede aparecer varias veces en el mismo entreno: se juntan sus series
+    // an exercise can appear several times in the same workout: its sets are merged
     const sets = workout.exercises.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets)
     return sets.length ? [{ workout, sets }] : []
   })

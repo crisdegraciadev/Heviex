@@ -21,6 +21,21 @@ funcionalidades de Hevy, **no en su aspecto**: el estilo visual es propio (ver "
   rutas a `public/` siempre con `import.meta.env.BASE_URL` (nunca `"/icons/…"`), el router usa `basename` y el
   manifest `start_url`/`scope` relativos. `404.html` = copia de `index.html` para que recargar una subpágina funcione.
 
+## Backend (Supabase)
+
+- Proyecto `spcvqktmakdnsesalbxb`. Esquema en `supabase/migrations/*.sql` (se pega en el SQL Editor): tablas `workouts`,
+  `exercise_notes`, `custom_exercises` con `user_id` (= `auth.uid()` por defecto) y RLS "solo el dueño". El catálogo sigue estático.
+- Cliente en `src/api/supabase.ts` (`db`, `must`). Cada función de `src/api/*` tiene dos ramas: `if (db)` Supabase, si no localStorage.
+  **Sin variables de entorno no hay backend**: Vitest, Playwright (`env` vacías en sus configs) y `npm run dev` sin `.env.local`.
+- Variables: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` en `.env.local` (no se sube; plantilla en `.env.example`) y en
+  GitHub → Settings → Secrets and variables → Actions → **Variables** (las usa el build de `deploy.yml`). La publishable key es
+  pública; **nunca** la secret/`service_role` en la app ni en el repo.
+- **Sin login** (por decisión del usuario, de momento): `startSession()` (`api/auth.ts`, desde `preload.ts`) crea un usuario
+  **anónimo** de Supabase por dispositivo (requiere "Allow anonymous sign-ins") y en esa primera sesión `uploadLocalData()` sube lo que
+  hubiera en localStorage. Para añadir login: vincular un email a ese usuario (`updateUser`) con código de 6 dígitos, no enlace mágico
+  (en la PWA de iOS se abriría en Safari).
+- Tests del modo Supabase: `vi.mock('@/api/supabase', …)` con el falso en memoria `src/test/supabaseFake.ts`.
+
 ## Git
 
 - Repo: https://github.com/crisdegraciadev/Heviex (rama `main`, SSH con la clave personal).

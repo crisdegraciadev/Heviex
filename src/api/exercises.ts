@@ -1,8 +1,9 @@
 import { readJson, writeJson } from '@/api/storage'
+import { db, must } from '@/api/supabase'
 import { uid } from '@/lib/format'
 import type { Exercise } from '@/types'
 
-// Catálogo (free-exercise-db, estático en /exercises.json) + ejercicios custom del usuario
+// Catalog (free-exercise-db, static in /exercises.json) + the user's custom exercises
 
 let catalog: Promise<Exercise[]> | undefined
 function loadCatalog(): Promise<Exercise[]> {
@@ -12,16 +13,23 @@ function loadCatalog(): Promise<Exercise[]> {
       return r.json()
     })
     .catch((e) => {
-      catalog = undefined // reintentar en la siguiente llamada
+      catalog = undefined // retry on the next call
       throw e
     }))
 }
 
-const CUSTOM_KEY = 'heviex.customExercises'
+export const CUSTOM_KEY = 'heviex.customExercises'
 const readCustom = () => readJson<Exercise[]>(CUSTOM_KEY, [])
 
+async function listCustom(): Promise<Exercise[]> {
+  if (!db) return readCustom()
+  return must(await db.from('custom_exercises').select('data')).map((r) => r.data as Exercise)
+}
+
 export async function listExercises(): Promise<Exercise[]> {
-  return [...readCustom(), ...(await loadCatalog())].sort((a, b) => a.name.localeCompare(b.name))
+  // ponytail: offline, custom ones don't load and only the catalog shows; offline cache when offline mode is built
+  const [custom, catalog] = await Promise.all([listCustom().catch(() => []), loadCatalog()])
+  return [...custom, ...catalog].sort((a, b) => a.name.localeCompare(b.name))
 }
 
 export type NewExercise = { name: string; muscle: string; equipment: string | null }
@@ -41,6 +49,7 @@ export async function createExercise({ name, muscle, equipment }: NewExercise): 
     images: [],
     custom: true,
   }
-  writeJson(CUSTOM_KEY, [...readCustom(), exercise])
+  if (db) must(await db.from('custom_exercises').insert({ id: exercise.id, data: exercise }))
+  else writeJson(CUSTOM_KEY, [...readCustom(), exercise])
   return exercise
 }
