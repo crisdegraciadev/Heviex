@@ -29,7 +29,7 @@ export default function ExercisePickerSheet({
       header={<ExerciseSearch exercises={exercises} value={filters} onChange={setFilters} />}
     >
       {results.length ? (
-        <ul className="border-t">
+        <ul className="divide-y">
           {results.map((e) => (
             <li key={e.id} className="[contain-intrinsic-size:auto_77px] [content-visibility:auto]">
               <ExerciseRow exercise={e} onClick={() => (onPick(e.id), setFilters(NO_FILTERS))} />

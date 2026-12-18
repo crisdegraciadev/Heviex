@@ -75,7 +75,7 @@ export default function Exercises() {
     >
       {results.length === 0 && <p className="text-muted-foreground py-section text-small">Sin resultados.</p>}
 
-      <ul className="border-t">
+      <ul className="divide-y">
         {results.slice(0, list.limit).map((e) => (
           // off-screen rows: the browser skips their layout and paint (long list, 887)
           <li key={e.id} className="[contain-intrinsic-size:auto_77px] [content-visibility:auto]">

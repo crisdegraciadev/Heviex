@@ -50,7 +50,7 @@ export default function Workout() {
           {routines.length && !results.length ? (
             <p className="text-muted-foreground py-section text-small">Sin resultados.</p>
           ) : routines.length ? (
-            <ul className="border-t">
+            <ul className="divide-y">
               {results.map((r) => (
                 <li key={r.id}>
                   <RoutineRow routine={r} onClick={() => nav.push(paths.routine(r.id))} />
