@@ -1,0 +1,53 @@
+import { expect, it } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import { renderApp } from '@/test/render'
+
+it('create, view, edit and delete a routine', async () => {
+  const { user } = renderApp('/workout')
+  expect(await screen.findByText(/Aún no tienes rutinas/)).toBeInTheDocument()
+
+  // create: name + exercise from the library with 2 sets (the 2nd copies the 1st)
+  await user.click(screen.getAllByRole('button', { name: 'Crear rutina' })[0]) // header (+); the empty state has another one
+  expect(screen.getByTestId('url')).toHaveTextContent('/workout/routines/new')
+  const save = screen.getByRole('button', { name: 'Guardar' })
+  expect(save).toBeDisabled()
+  await user.type(screen.getByRole('textbox', { name: 'Nombre de la rutina' }), 'Torso')
+  await user.click(screen.getByRole('button', { name: 'Añadir ejercicio' }))
+  await user.type(await screen.findByRole('searchbox', { name: 'Buscar ejercicio' }), 'bench')
+  await user.click(screen.getByRole('button', { name: /Bench Press/ }))
+  await user.type(screen.getByRole('textbox', { name: 'Kg serie 1' }), '62,5')
+  await user.type(screen.getByRole('textbox', { name: 'Reps serie 1' }), '8')
+  await user.click(screen.getByRole('button', { name: 'Añadir serie' }))
+  expect(screen.getByRole('textbox', { name: 'Kg serie 2' })).toHaveValue('62,5')
+  await user.click(save)
+
+  // list
+  expect(await screen.findByRole('button', { name: /Torso/ })).toHaveTextContent('1 ejercicio · 2 series')
+  expect(screen.getByTestId('url')).toHaveTextContent(/^\/workout$/)
+
+  // detail
+  await user.click(screen.getByRole('button', { name: /Torso/ }))
+  expect(await screen.findByRole('heading', { name: 'Torso' })).toBeInTheDocument()
+  expect(screen.getByText('Bench Press')).toBeInTheDocument()
+  expect(screen.getAllByText('62,5')).toHaveLength(2)
+
+  // edit: rename and drop the 2nd set
+  await user.click(screen.getByRole('button', { name: 'Editar rutina' }))
+  const name = await screen.findByRole('textbox', { name: 'Nombre de la rutina' })
+  await user.clear(name)
+  await user.type(name, 'Torso A')
+  await user.click(screen.getByRole('button', { name: 'Quitar serie 2' }))
+  await user.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(await screen.findByRole('heading', { name: 'Torso A' })).toBeInTheDocument()
+  expect(screen.getAllByText('62,5')).toHaveLength(1)
+
+  // delete (with confirmation)
+  await user.click(screen.getByRole('button', { name: 'Eliminar rutina' }))
+  await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }))
+  expect(await screen.findByText(/Aún no tienes rutinas/)).toBeInTheDocument()
+})
+
+it('an unknown routine goes back to the list', async () => {
+  renderApp('/workout/routines/missing')
+  expect(await screen.findByRole('heading', { name: 'Entrenamiento' })).toBeInTheDocument()
+})

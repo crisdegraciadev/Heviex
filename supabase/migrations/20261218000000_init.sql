@@ -28,9 +28,18 @@ create table public.custom_exercises (
   primary key (user_id, id)
 );
 
+create table public.routines (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  id text not null,
+  created_at timestamptz not null,
+  data jsonb not null, -- full Routine (exercises and target sets)
+  primary key (user_id, id)
+);
+
 alter table public.workouts enable row level security;
 alter table public.exercise_notes enable row level security;
 alter table public.custom_exercises enable row level security;
+alter table public.routines enable row level security;
 
 create policy "owner only" on public.workouts for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
@@ -39,4 +48,7 @@ create policy "owner only" on public.exercise_notes for all to authenticated
 create policy "owner only" on public.custom_exercises for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
-grant select, insert, update, delete on public.workouts, public.exercise_notes, public.custom_exercises to authenticated;
+create policy "owner only" on public.routines for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+grant select, insert, update, delete on public.workouts, public.exercise_notes, public.custom_exercises, public.routines to authenticated;

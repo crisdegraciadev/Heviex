@@ -1,6 +1,7 @@
 import { CUSTOM_KEY } from '@/api/exercises'
 import { NOTES_KEY, readLocalNotes } from '@/api/notes'
 import { readJson } from '@/api/storage'
+import { ROUTINES_KEY, readLocalRoutines } from '@/api/routines'
 import { db, must } from '@/api/supabase'
 import { WORKOUTS_KEY, readLocalWorkouts } from '@/api/workouts'
 import type { Exercise } from '@/types'
@@ -26,9 +27,11 @@ export async function uploadLocalData(): Promise<void> {
     list.map((n) => ({ id: n.id, exercise_id: exerciseId, text: n.text, updated_at: n.updatedAt })),
   )
   const workouts = readLocalWorkouts().map((w) => ({ id: w.id, started_at: w.startedAt, data: w }))
+  const routines = readLocalRoutines().map((r) => ({ id: r.id, created_at: r.createdAt, data: r }))
   const onConflict = 'user_id,id'
   if (custom.length) must(await db.from('custom_exercises').upsert(custom.map((e) => ({ id: e.id, data: e })), { onConflict }))
   if (notes.length) must(await db.from('exercise_notes').upsert(notes, { onConflict }))
   if (workouts.length) must(await db.from('workouts').upsert(workouts, { onConflict }))
-  for (const key of [CUSTOM_KEY, NOTES_KEY, WORKOUTS_KEY]) localStorage.removeItem(key)
+  if (routines.length) must(await db.from('routines').upsert(routines, { onConflict }))
+  for (const key of [CUSTOM_KEY, NOTES_KEY, WORKOUTS_KEY, ROUTINES_KEY]) localStorage.removeItem(key)
 }

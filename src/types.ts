@@ -32,3 +32,14 @@ export type ExerciseNote = {
   updatedAt: string
 }
 
+/** Routine: a template of exercises with target sets (kg/reps optional) */
+export type RoutineSet = { id: string; weight: number | null; reps: number | null }
+
+export type RoutineExercise = { id: string; exerciseId: string; sets: RoutineSet[] }
+
+export type Routine = {
+  id: string
+  name: string
+  createdAt: string // ISO
+  exercises: RoutineExercise[]
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createExercise, listExercises } from '@/api/exercises'
 import { deleteExerciseNote, listExerciseNotes, saveExerciseNote } from '@/api/notes'
+import { deleteRoutine, listRoutines, saveRoutine } from '@/api/routines'
 import { listExerciseHistory, listWorkouts, saveWorkout } from '@/api/workouts'
 import { set, workout } from '@/test/fixtures'
 
@@ -54,5 +55,25 @@ describe('api: workouts and history', () => {
     const history = await listExerciseHistory('Crunch')
     expect(history).toHaveLength(1)
     expect(history[0].sets.map((s) => s.reps)).toEqual([20, 15])
+  })
+})
+
+describe('api: routines', () => {
+  const routine = (id: string, createdAt: string, name = 'Pierna') => ({ id, name, createdAt, exercises: [] })
+
+  it('creates (newest first), replaces by id and deletes', async () => {
+    await saveRoutine(routine('a', '2026-01-01T00:00:00Z'))
+    await saveRoutine(routine('b', '2026-01-02T00:00:00Z', '  Torso  '))
+    expect((await listRoutines()).map((r) => r.name)).toEqual(['Torso', 'Pierna'])
+
+    await saveRoutine(routine('a', '2026-01-01T00:00:00Z', 'Pierna B'))
+    expect((await listRoutines()).map((r) => r.name)).toEqual(['Torso', 'Pierna B'])
+
+    await deleteRoutine('b')
+    expect((await listRoutines()).map((r) => r.id)).toEqual(['a'])
+  })
+
+  it('rejects a routine without a name', async () => {
+    await expect(saveRoutine(routine('c', '2026-01-01T00:00:00Z', '   '))).rejects.toThrow()
   })
 })

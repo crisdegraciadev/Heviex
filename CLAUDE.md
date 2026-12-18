@@ -90,6 +90,8 @@ src/
 - Entreno en curso: `features/workout/activeWorkout.ts` (solo en el dispositivo, sobrevive a que iOS cierre la app).
 - Catálogo de ejercicios: `public/exercises.json` de **free-exercise-db** (dominio público), fotos servidas
   desde su repo de GitHub. Nombres e instrucciones en inglés; etiquetas (músculo, equipo) traducidas en `features/exercises/labels.ts`.
+- **Rutinas**: plantillas `Routine` (ejercicios con series objetivo kg/reps, sin ✓ ni "anterior": eso será del entreno) en `api/routines.ts`
+  (tabla `routines`). Pestaña Entreno = listado (`pages/Workout.tsx`) → detalle `/workout/routines/:id` → editor `/new` y `/:id/edit` (`pages/RoutineEdit.tsx`).
 - Notas personales: lista de notas por ejercicio (`api/notes.ts`, hooks `useExerciseNotes`/`useExerciseNoteMutations`). UI en `ExerciseNotes`:
   lista con chincheta (`Pin`) como viñeta, sin separadores, cada nota tocable + "Añadir nota"; crear/editar/eliminar en un `BottomSheet`.
 - **Ejercicios custom**: `createExercise` en `api/exercises.ts` (hook `useCreateExercise`), `custom: true` en el tipo. Se marcan con `CustomBadge` ("CUSTOM",
@@ -153,6 +155,7 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 | Filtro | `FilterSheet`: botón con badge del nº activo → hoja con `OptionGrid`, borrador + "Eliminar filtros"/"Mostrar N resultados". Los filtros activos **no** se listan fuera de la hoja |
 | Elegir entre opciones con icono | `OptionGrid` (simple o múltiple, lo decide `onToggle`); grupos en `features/exercises/components/exerciseOptions.tsx` |
 | Historial de series | `ExerciseHistory`: línea de tiempo (punto `bg-primary` + línea vertical) por entreno; tabla SERIE · KG · REPS con filas pares en `bg-muted`, mejor serie en el acento |
+| Rutinas | `features/routines/`: `RoutineRow` (lista), `RoutineSets` (series SERIE · KG · REPS de solo lectura), `RoutineExerciseEditor` (campos kg/reps), `ExercisePickerSheet` (elegir ejercicio del catálogo); edición con `draft.ts` (kg/reps como texto, `parseAmount`) |
 | Fila / miniatura de ejercicio | `ExerciseRow`, `ExerciseThumb`, `CustomBadge`, fotos animadas `ExercisePoses` |
 
 Navegación:

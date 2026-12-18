@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { startSession } from '@/api/auth'
 import { createExercise, listExercises } from '@/api/exercises'
 import { deleteExerciseNote, listExerciseNotes, saveExerciseNote } from '@/api/notes'
+import { deleteRoutine, listRoutines, saveRoutine } from '@/api/routines'
 import { listExerciseHistory, listWorkouts, saveWorkout } from '@/api/workouts'
 import { set, workout } from '@/test/fixtures'
 import { resetFake, tables } from '@/test/supabaseFake'
@@ -62,5 +63,25 @@ describe('api with Supabase', () => {
     localStorage.setItem('heviex.workouts', JSON.stringify([workout('w2', '2026-01-02T10:00:00Z', [])]))
     await startSession()
     expect(tables.workouts.map((r) => r.id)).toEqual(['w1'])
+  })
+})
+
+describe('api: routines (Supabase)', () => {
+  const routine = (id: string, createdAt: string, name = 'Pierna') => ({ id, name, createdAt, exercises: [] })
+
+  it('creates (newest first), replaces by id and deletes', async () => {
+    await saveRoutine(routine('a', '2026-01-01T00:00:00Z'))
+    await saveRoutine(routine('b', '2026-01-02T00:00:00Z', '  Torso  '))
+    expect((await listRoutines()).map((r) => r.name)).toEqual(['Torso', 'Pierna'])
+
+    await saveRoutine(routine('a', '2026-01-01T00:00:00Z', 'Pierna B'))
+    expect((await listRoutines()).map((r) => r.name)).toEqual(['Torso', 'Pierna B'])
+
+    await deleteRoutine('b')
+    expect((await listRoutines()).map((r) => r.id)).toEqual(['a'])
+  })
+
+  it('rejects a routine without a name', async () => {
+    await expect(saveRoutine(routine('c', '2026-01-01T00:00:00Z', '   '))).rejects.toThrow()
   })
 })

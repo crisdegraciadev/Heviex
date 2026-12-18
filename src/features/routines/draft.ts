@@ -1,0 +1,35 @@
+import { uid } from '@/lib/format'
+import type { Routine } from '@/types'
+
+// Routine being edited: kg/reps as the text typed in the fields ("62,5", "") and converted when saving
+
+export type DraftSet = { id: string; weight: string; reps: string }
+export type DraftExercise = { id: string; exerciseId: string; sets: DraftSet[] }
+export type Draft = { name: string; exercises: DraftExercise[] }
+
+const toText = (n: number | null) => (n == null ? '' : String(n).replace('.', ','))
+
+/** "62,5" → 62.5 · "" or invalid → null */
+export function parseAmount(text: string): number | null {
+  const n = Number(text.trim().replace(',', '.'))
+  return text.trim() && Number.isFinite(n) && n >= 0 ? n : null
+}
+
+export const toDraft = (r: Routine): Draft => ({
+  name: r.name,
+  exercises: r.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ id: s.id, weight: toText(s.weight), reps: toText(s.reps) })) })),
+})
+
+export const fromDraft = (d: Draft, base: Pick<Routine, 'id' | 'createdAt'>): Routine => ({
+  ...base,
+  name: d.name,
+  exercises: d.exercises.map((e) => ({
+    ...e,
+    sets: e.sets.map((s) => ({ id: s.id, weight: parseAmount(s.weight), reps: parseAmount(s.reps) })),
+  })),
+})
+
+/** New set: copies the previous one (usually the same weight and reps) */
+export const nextSet = (sets: DraftSet[]): DraftSet => ({ ...(sets.at(-1) ?? { weight: '', reps: '' }), id: uid() })
+
+export const newExercise = (exerciseId: string): DraftExercise => ({ id: uid(), exerciseId, sets: [nextSet([])] })

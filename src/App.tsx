@@ -12,6 +12,8 @@ import Workout from '@/pages/Workout'
 import Exercises from '@/pages/Exercises'
 import ExerciseDetail from '@/pages/ExerciseDetail'
 import Profile from '@/pages/Profile'
+import RoutineDetail from '@/pages/RoutineDetail'
+import RoutineEdit from '@/pages/RoutineEdit'
 import ActiveWorkout from '@/pages/ActiveWorkout'
 
 const TABS = [
@@ -76,6 +78,9 @@ export function AppRoutes() {
           <Route element={<TabLayout />}>
             <Route path={paths.home} element={<Home />} />
             <Route path={paths.workout} element={<Workout />} />
+            <Route path={paths.newRoutine} element={<RoutineEdit />} />
+            <Route path={paths.routinePattern} element={<RoutineDetail />} />
+            <Route path={paths.editRoutinePattern} element={<RoutineEdit />} />
             <Route path={paths.exercises} element={<Exercises />} />
             <Route path={paths.exercisePattern} element={<ExerciseDetail />} />
             <Route path={paths.profile} element={<Profile />} />

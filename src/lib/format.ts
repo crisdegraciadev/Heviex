@@ -25,3 +25,6 @@ export const formatNumber = (n: number) => n.toLocaleString('es-ES', { maximumFr
 
 /** lowercase and without accents, for searching */
 export const normalize = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+/** "1 serie" · "3 series" */
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
