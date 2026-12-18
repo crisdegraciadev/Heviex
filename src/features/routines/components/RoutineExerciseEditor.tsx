@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 
 const cols = 'grid grid-cols-[2.75rem_1fr_1fr] items-center gap-x-row'
 // compact table field: ≥16px font or iOS zooms in; the "—" placeholder hides on focus (the centered caret would sit on it)
-const cell =
+export const cell =
   'bg-muted h-11 w-full rounded-md focus:placeholder:text-transparent text-center font-mono text-base tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
 
 // One routine exercise in the editor: its sets with kg and reps fields

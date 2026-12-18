@@ -31,12 +31,12 @@ export default function OptionGrid({
                   aria-pressed={on}
                   onClick={() => onToggle(o.value)}
                   className={cn(
-                    'bg-muted flex min-h-16 items-center gap-group rounded-lg border p-2.5 text-left text-small leading-tight font-semibold transition-colors',
+                    'bg-muted flex min-h-16 items-center gap-group rounded-lg border p-2.5 text-left text-small leading-tight font-bold transition-colors',
                     on ? 'border-primary bg-primary/15' : 'border-transparent',
                   )}
                 >
                   {o.icon && (
-                    <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-neutral-900 [&_svg]:size-6">
+                    <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-background [&_svg]:size-6">
                       {o.icon}
                     </span>
                   )}

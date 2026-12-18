@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router'
-import { Check, ChevronLeft, Plus, Trash2, X } from 'lucide-react'
+import { Navigate } from 'react-router'
+import { Plus } from 'lucide-react'
+import BottomSheet from '@/components/BottomSheet'
+import Page from '@/components/Page'
+import PageHeader from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import ExerciseRow from '@/features/exercises/components/ExerciseRow'
-import SearchInput from '@/components/SearchInput'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import BottomSheet from '@/components/BottomSheet'
+import ExercisePickerSheet from '@/features/routines/components/ExercisePickerSheet'
 import { setActiveWorkout, useActiveWorkout } from '@/features/workout/activeWorkout'
-import { useExercises } from '@/features/exercises/queries'
-import { matchesQuery } from '@/features/exercises/search'
+import ExerciseBlock from '@/features/workout/components/ExerciseBlock'
 import { useSaveWorkout } from '@/features/workout/queries'
-import { paths } from '@/routes'
-import { formatDuration, uid, volume } from '@/lib/format'
+import { formatDuration, plural, uid, volume } from '@/lib/format'
+import { useAppNavigate } from '@/lib/navigation'
 import { cn } from '@/lib/utils'
-import type { Exercise, Workout, WorkoutExercise, WorkoutSet } from '@/types'
+import { paths } from '@/routes'
+import type { Workout, WorkoutExercise, WorkoutSet } from '@/types'
 
 const REST_SECONDS = 90
 
@@ -30,15 +30,15 @@ function useNow() {
 
 export default function ActiveWorkout() {
   const workout = useActiveWorkout()
-  const navigate = useNavigate()
+  const nav = useAppNavigate()
   const now = useNow()
-  const exercises = useExercises()
   const saveWorkout = useSaveWorkout()
   // ponytail: rest is not persisted; it's lost when leaving the screen. Store it if it gets annoying.
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [finishOpen, setFinishOpen] = useState(false)
 
+  // without a workout (finished, discarded or never started) → home
   if (!workout) return <Navigate to={paths.home} replace />
 
   const update = (fn: (w: Workout) => Workout) => setActiveWorkout(fn)
@@ -61,222 +61,96 @@ export default function ActiveWorkout() {
   const doneSets = workout.exercises.flatMap((e) => e.sets).filter((s) => s.done).length
   const restLeft = restEndsAt && restEndsAt > now ? restEndsAt - now : null
 
+  // only the done sets are saved; clearing the active workout sends the screen home
   async function finish() {
-    const exercises = workout!.exercises.map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) })).filter((e) => e.sets.length > 0)
+    const exercises = workout!.exercises
+      .map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) }))
+      .filter((e) => e.sets.length > 0)
     await saveWorkout.mutateAsync({ ...workout!, exercises, finishedAt: new Date().toISOString() })
     setActiveWorkout(null)
-    navigate(paths.home)
   }
 
   return (
-    <div className="mx-auto max-w-lg">
-      <header className="bg-background/95 sticky top-0 z-10 border-b px-gutter pt-[max(env(safe-area-inset-top),0.75rem)] pb-group backdrop-blur">
-        <div className="flex items-center justify-between gap-row">
-          <Button variant="ghost" size="icon" onClick={() => navigate(paths.home)} aria-label="Volver">
-            <ChevronLeft />
-          </Button>
-          <span className="font-mono text-sm tabular-nums">{formatDuration(now - Date.parse(workout.startedAt))}</span>
-          <Button size="sm" onClick={() => setFinishOpen(true)}>
-            Terminar
-          </Button>
-        </div>
-        <input
-          className="mt-group w-full bg-transparent text-xl font-bold outline-none"
-          value={workout.name}
-          onChange={(e) => update((w) => ({ ...w, name: e.target.value }))}
-        />
-        <div className="text-muted-foreground flex gap-group text-xs">
-          <span>Volumen {volume(workout).toLocaleString('es-ES')} kg</span>
-          <span>Series {doneSets}</span>
-        </div>
-      </header>
-
-      <main className="space-y-block px-gutter pt-section pb-[calc(env(safe-area-inset-bottom)+6rem)]">
+    <Page
+      header={
+        <PageHeader
+          title="Entreno en curso"
+          eyebrow={<span className="tabular-nums">{formatDuration(now - Date.parse(workout.startedAt))}</span>}
+          onBack={() => nav.back(paths.home)}
+          action={
+            <Button size="lg" onClick={() => setFinishOpen(true)}>
+              Terminar
+            </Button>
+          }
+        >
+          <div className="space-y-stack">
+            <Input
+              aria-label="Nombre del entreno"
+              className="text-heading"
+              value={workout.name}
+              onChange={(e) => update((w) => ({ ...w, name: e.target.value }))}
+            />
+            <p className="text-muted-foreground font-mono text-label uppercase">
+              Volumen {volume(workout).toLocaleString('es-ES')} kg · {plural(doneSets, 'serie')}
+            </p>
+          </div>
+        </PageHeader>
+      }
+    >
+      {/* min-h-full: the sticky rest bar below always starts off screen, so it sticks to the bottom edge */}
+      <div
+        className={cn(
+          'min-h-full space-y-block pt-section',
+          restLeft ? 'pb-section' : 'pb-[calc(env(safe-area-inset-bottom)+var(--spacing-section))]',
+        )}
+      >
         {workout.exercises.map((ex) => (
-          <ExerciseBlock
-            key={ex.id}
-            ex={ex}
-            name={exercises.find((e) => e.id === ex.exerciseId)?.name ?? ''}
-            onChange={(fn) => updateExercise(ex.id, fn)}
-            onToggle={(s) => toggleSet(ex.id, s)}
-          />
+          <ExerciseBlock key={ex.id} value={ex} onChange={(fn) => updateExercise(ex.id, fn)} onToggle={(s) => toggleSet(ex.id, s)} />
         ))}
-
-        <Button className="w-full" variant="secondary" onClick={() => setPickerOpen(true)}>
+        <Button size="lg" variant="tint" className="w-full" onClick={() => setPickerOpen(true)}>
           <Plus /> Añadir ejercicio
         </Button>
-        <Button className="w-full" variant="ghost" onClick={() => setFinishOpen(true)}>
-          Terminar o descartar entreno
-        </Button>
-      </main>
+      </div>
 
       {restLeft && (
-        <div className="bg-card fixed inset-x-0 bottom-0 z-10 border-t px-gutter pt-group pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-          <div className="mx-auto flex max-w-lg items-center justify-between gap-row">
-            <Button variant="secondary" size="sm" onClick={() => setRestEndsAt((t) => t! - 15_000)}>
-              −15
-            </Button>
-            <div className="text-center">
-              <div className="text-muted-foreground text-xs">Descanso</div>
-              <div className="font-mono text-2xl font-semibold tabular-nums">{formatDuration(restLeft)}</div>
-            </div>
-            <Button variant="secondary" size="sm" onClick={() => setRestEndsAt((t) => t! + 15_000)}>
-              +15
-            </Button>
-            <Button size="sm" onClick={() => setRestEndsAt(null)}>
-              Saltar
-            </Button>
+        <div className="bg-card sticky bottom-0 -mx-gutter flex items-center justify-between gap-row border-t px-gutter pt-group pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+          <Button size="lg" variant="secondary" onClick={() => setRestEndsAt((t) => t! - 15_000)}>
+            −15
+          </Button>
+          <div className="text-center">
+            <p className="text-muted-foreground font-mono text-label uppercase">Descanso</p>
+            <p className="font-mono text-title tabular-nums">{formatDuration(restLeft)}</p>
           </div>
+          <Button size="lg" variant="secondary" onClick={() => setRestEndsAt((t) => t! + 15_000)}>
+            +15
+          </Button>
+          <Button size="lg" onClick={() => setRestEndsAt(null)}>
+            Saltar
+          </Button>
         </div>
       )}
 
-      <ExercisePicker exercises={exercises} open={pickerOpen} onOpenChange={setPickerOpen} onPick={addExercise} />
+      <ExercisePickerSheet open={pickerOpen} onOpenChange={setPickerOpen} onPick={addExercise} />
 
-      <Dialog open={finishOpen} onOpenChange={setFinishOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>¿Terminar entreno?</DialogTitle>
-            <DialogDescription>
-              {doneSets ? 'Se guardarán solo las series completadas.' : 'No hay series completadas: no hay nada que guardar.'}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button onClick={finish} disabled={!doneSets}>
-              Guardar
-            </Button>
-            <Button variant="destructive" onClick={() => setActiveWorkout(null)}>
+      <BottomSheet
+        open={finishOpen}
+        onOpenChange={setFinishOpen}
+        title="¿Terminar entreno?"
+        footer={
+          <>
+            <Button size="lg" variant="destructive" className="flex-1" onClick={() => setActiveWorkout(null)}>
               Descartar entreno
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
-  )
-}
-
-function ExerciseBlock({
-  ex,
-  name,
-  onChange,
-  onToggle,
-}: {
-  ex: WorkoutExercise
-  name: string
-  onChange: (fn: (e: WorkoutExercise) => WorkoutExercise | null) => void
-  onToggle: (s: WorkoutSet) => void
-}) {
-  const setField = (id: string, patch: Partial<WorkoutSet>) =>
-    onChange((e) => ({ ...e, sets: e.sets.map((s) => (s.id === id ? { ...s, ...patch } : s)) }))
-
-  return (
-    <section>
-      <div className="mb-group flex items-center justify-between">
-        <h2 className="text-primary font-semibold">{name}</h2>
-        <Button variant="ghost" size="icon-sm" onClick={() => onChange(() => null)} aria-label="Quitar ejercicio">
-          <Trash2 />
-        </Button>
-      </div>
-
-      <div className="text-muted-foreground grid grid-cols-[2rem_1fr_1fr_2.5rem_2rem] gap-row px-1 text-xs font-medium">
-        <span>SERIE</span>
-        <span className="text-center">KG</span>
-        <span className="text-center">REPS</span>
-        <span />
-        <span />
-      </div>
-
-      {ex.sets.map((s, i) => (
-        <div
-          key={s.id}
-          className={cn('grid grid-cols-[2rem_1fr_1fr_2.5rem_2rem] items-center gap-row rounded-md px-1 py-1', s.done && 'bg-green-500/15')}
-        >
-          <span className="text-center text-sm font-medium">{i + 1}</span>
-          <NumberInput value={s.weight} decimal onValue={(weight) => setField(s.id, { weight })} />
-          <NumberInput value={s.reps} onValue={(reps) => setField(s.id, { reps })} />
-          <Button
-            size="icon"
-            variant={s.done ? 'default' : 'secondary'}
-            className={cn(s.done && 'bg-green-600 hover:bg-green-600')}
-            onClick={() => onToggle(s)}
-            aria-label="Completar serie"
-          >
-            <Check />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => onChange((e) => ({ ...e, sets: e.sets.filter((x) => x.id !== s.id) }))}
-            aria-label="Borrar serie"
-          >
-            <X />
-          </Button>
-        </div>
-      ))}
-
-      <Button
-        variant="secondary"
-        size="sm"
-        className="mt-row w-full"
-        onClick={() =>
-          onChange((e) => {
-            const last = e.sets.at(-1)
-            return { ...e, sets: [...e.sets, { id: uid(), weight: last?.weight ?? null, reps: last?.reps ?? null, done: false }] }
-          })
+            <Button size="lg" className="flex-1" disabled={!doneSets || saveWorkout.isPending} onClick={finish}>
+              Guardar
+            </Button>
+          </>
         }
       >
-        <Plus /> Añadir serie
-      </Button>
-    </section>
-  )
-}
-
-// Local text so "22," isn't lost while typing; the Spanish iOS keyboard uses a decimal comma.
-function NumberInput({ value, decimal, onValue }: { value: number | null; decimal?: boolean; onValue: (n: number | null) => void }) {
-  const [text, setText] = useState(value?.toString().replace('.', ',') ?? '')
-  return (
-    <Input
-      inputMode={decimal ? 'decimal' : 'numeric'}
-      className="h-9 text-center"
-      placeholder="–"
-      value={text}
-      onChange={(e) => {
-        setText(e.target.value)
-        const n = parseFloat(e.target.value.replace(',', '.'))
-        onValue(Number.isFinite(n) ? n : null)
-      }}
-    />
-  )
-}
-
-function ExercisePicker({
-  exercises,
-  open,
-  onOpenChange,
-  onPick,
-}: {
-  exercises: Exercise[]
-  open: boolean
-  onOpenChange: (o: boolean) => void
-  onPick: (exerciseId: string) => void
-}) {
-  const [q, setQ] = useState('')
-  const results = exercises.filter((e) => matchesQuery(e, q))
-
-  return (
-    <BottomSheet
-      tall
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Añadir ejercicio"
-      header={<SearchInput placeholder="Buscar ejercicio o músculo" value={q} onChange={(e) => setQ(e.target.value)} />}
-    >
-      <ul>
-        {results.map((e) => (
-          <li key={e.id}>
-            <ExerciseRow exercise={e} onClick={() => onPick(e.id)} />
-          </li>
-        ))}
-      </ul>
-    </BottomSheet>
+        <p className="text-muted-foreground text-small">
+          {doneSets ? 'Se guardarán solo las series completadas.' : 'No hay series completadas: no hay nada que guardar.'}
+        </p>
+      </BottomSheet>
+    </Page>
   )
 }

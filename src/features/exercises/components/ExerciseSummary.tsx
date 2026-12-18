@@ -21,7 +21,7 @@ export default function ExerciseSummary({ exercise }: { exercise: Exercise }) {
         {rows.map((r) => (
           <div key={r.label} className="flex items-baseline gap-row">
             <dt className="text-muted-foreground shrink-0 font-mono text-label uppercase">{r.label}</dt>
-            <dd className={r.accent ? 'text-primary font-semibold' : undefined}>{r.value}</dd>
+            <dd className={r.accent ? 'text-primary font-bold' : undefined}>{r.value}</dd>
           </div>
         ))}
       </dl>

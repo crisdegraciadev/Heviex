@@ -41,7 +41,7 @@ export default function SetSheet({
               <button
                 type="button"
                 aria-pressed={selected}
-                className={cn('flex w-full items-center gap-group rounded-lg px-3 py-3 text-left', selected && 'bg-primary/10')}
+                className={cn('flex w-full items-center gap-group rounded-lg px-row py-group text-left', selected && 'bg-primary/10')}
                 onClick={() => onType(t.warmup)}
               >
                 <span

@@ -49,23 +49,23 @@ funcionalidades de Hevy, **no en su aspecto**: el estilo visual es propio (ver "
 
 ```
 src/
-  api/                 backend mock (localStorage), firma async = futura de Supabase. ÚNICO sitio que toca storage/fetch
-    storage.ts         readJson/writeJson
-    exercises.ts notes.ts workouts.ts   un archivo por dominio
+  api/                 ÚNICO sitio que toca Supabase/localStorage/fetch; cada función: rama `if (db)` Supabase, si no localStorage
+    supabase.ts        cliente (`db`), `must()` · auth.ts sesión anónima · storage.ts readJson/writeJson
+    exercises.ts notes.ts routines.ts workouts.ts   un archivo por dominio
   features/<dominio>/  todo lo de una funcionalidad
-    queries.ts         hooks de datos (TanStack Query): claves de caché, consultas y mutaciones con su invalidación
+    queries.ts         hooks de datos (TanStack Query): consultas y mutaciones con su invalidación
     labels.ts search.ts …   lógica y textos del dominio
     components/        componentes del dominio (p. ej. ExerciseRow, ExerciseNotes)
   pages/               una por ruta; componen features y componentes compartidos
   components/          compartidos sin dominio (PageHeader, BottomSheet, FilterSheet…) y ui/ (shadcn)
-  lib/                 utilidades: format, navigation, queryClient, useRestoredList, utils (cn)
+  lib/                 utilidades: format, navigation, queryClient, queryKeys, useRestoredList, utils (cn)
   routes.ts            rutas (`paths`); nunca strings de ruta sueltos
   preload.ts           precarga del arranque · devSeed.ts datos de prueba (solo dev, sin backend) · devSeedRoutine.ts (`?seed=<rutina>`: 12 entrenos ficticios de esa rutina, solo dev)
 ```
 
 - **Flujo de datos:** componente → hook de `features/*/queries.ts` → `src/api/*`. Los componentes nunca importan `@/api`.
-  Al migrar a Supabase solo cambia `src/api/*`. Cada mutación invalida las claves que afecta (p. ej. guardar un entreno
-  invalida `['workouts']` y `['history']`); si devuelve la promesa de invalidación, `mutateAsync` espera al refresco.
+  Al migrar a Supabase solo cambia `src/api/*`. **Todas las claves de caché en `lib/queryKeys.ts`** (`keys.*`), nunca arrays sueltos;
+  cada mutación invalida las que afecta (p. ej. guardar un entreno invalida `keys.workouts` y `keys.history.all`); si devuelve la promesa de invalidación, `mutateAsync` espera al refresco.
 - Lo que el arranque precarga (catálogo) se lee con `useSuspenseQuery` (sin estados de carga); lo demás con `useQuery`.
 - `ErrorBoundary` en `App.tsx`: un fallo de render muestra "Algo ha fallado · Recargar", no pantalla en negro.
 - Nueva funcionalidad = `features/<dominio>/` + funciones en `src/api/<dominio>.ts` + hooks en su `queries.ts` + página + ruta en `routes.ts` + tests.
@@ -179,6 +179,7 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 | Elegir entre opciones con icono | `OptionGrid` (simple o múltiple, lo decide `onToggle`); grupos en `features/exercises/components/exerciseOptions.tsx` |
 | Historial de series | `ExerciseHistory`: línea de tiempo (punto `bg-primary` + línea vertical) por entreno; título del entreno en una franja `bg-card` a todo el ancho (`border-y`) y debajo la tabla SERIE · KG · REPS, también a todo el ancho y sobre el fondo: cabecera y filas sin separadores, filas pares con un fondo muy sutil (`even:bg-muted/40`), `pb-row` bajo la tabla y el nº de serie como `SetTag` (`components/SetTag.tsx`; en el acento la serie A o la mejor serie). Igual en el detalle de rutina (franja = miniatura + nombre del ejercicio, `RoutineSets` debajo), mejor serie en el acento |
 | Rutinas | `features/routines/`: `RoutineRow` (lista), `RoutineSets` (series SERIE · KG · REPS de solo lectura), `RoutineExerciseEditor` (campos kg/reps; el nº de serie es un botón → `SetSheet`: normal / aproximación "A" / eliminar; `setLabels` numera sin contar las A), `ExercisePickerSheet` (elegir ejercicio del catálogo); edición con `draft.ts` (kg/reps como texto, `parseAmount`) |
+| Entreno en curso | `pages/ActiveWorkout.tsx` + `features/workout/components/ExerciseBlock.tsx`: mismas celdas kg/reps que el editor de rutinas (`cell` de `RoutineExerciseEditor`), `SetTag` (en el acento si está hecha), ✓ `default`/`secondary`, fila hecha `bg-primary/10`; descanso en barra `sticky` abajo; terminar/descartar en `BottomSheet` |
 | Fila / miniatura de ejercicio | `ExerciseRow` (en listas y como cabecera de ejercicio: `detail` cambia lo que va tras el músculo, `chevron`, `className` para la franja; el detalle de rutina la usa con "N series"), `ExerciseThumb`, `CustomBadge`, fotos animadas `ExercisePoses` |
 
 Navegación:
