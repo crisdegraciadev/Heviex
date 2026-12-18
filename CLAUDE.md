@@ -60,7 +60,7 @@ src/
   components/          compartidos sin dominio (PageHeader, BottomSheet, FilterSheet…) y ui/ (shadcn)
   lib/                 utilidades: format, navigation, queryClient, useRestoredList, utils (cn)
   routes.ts            rutas (`paths`); nunca strings de ruta sueltos
-  preload.ts           precarga del arranque · devSeed.ts datos de prueba (solo dev)
+  preload.ts           precarga del arranque · devSeed.ts datos de prueba (solo dev, sin backend) · devSeedRoutine.ts (`?seed=<rutina>`: 12 entrenos ficticios de esa rutina, solo dev)
 ```
 
 - **Flujo de datos:** componente → hook de `features/*/queries.ts` → `src/api/*`. Los componentes nunca importan `@/api`.
@@ -90,8 +90,9 @@ src/
 - Entreno en curso: `features/workout/activeWorkout.ts` (solo en el dispositivo, sobrevive a que iOS cierre la app).
 - Catálogo de ejercicios: `public/exercises.json` de **free-exercise-db** (dominio público), fotos servidas
   desde su repo de GitHub. Nombres e instrucciones en inglés; etiquetas (músculo, equipo) traducidas en `features/exercises/labels.ts`.
-- **Rutinas**: plantillas `Routine` (ejercicios con series objetivo kg/reps, sin ✓ ni "anterior": eso será del entreno) en `api/routines.ts`
-  (tabla `routines`). Pestaña Entreno = listado (`pages/Workout.tsx`) → detalle `/workout/routines/:id` → editor `/new` y `/:id/edit` (`pages/RoutineEdit.tsx`).
+- **Progreso de una rutina**: gráfico bajo "Empezar entreno" (`RoutineProgress`, SVG propio sin librerías): volumen / repeticiones / duración por entreno terminado con ese `routineId`, en 3 meses / 1 año / siempre (`features/routines/progress.ts`). Una serie en el acento, sin leyenda; escala ajustada a los datos; tocar o arrastrar muestra el punto; tabla oculta para lectores de pantalla. Selectores con `Segmented` (`components/Segmented.tsx`).
+- **Rutinas**: "Empezar entreno" en el detalle crea el entreno en curso con `workoutFromRoutine` (nunca pisa uno ya empezado: lleva a él). Plantillas `Routine` (ejercicios con series objetivo kg/reps, sin ✓ ni "anterior": eso será del entreno) en `api/routines.ts`
+  (tabla `routines`). Reglas (en `saveRoutine` y en la BD, `*_routine_constraints.sql`): nombre obligatorio y único sin distinguir mayúsculas, al menos un ejercicio. Errores de BD con código propio → mensaje en español vía `must(res, { '23505': … })`. Pestaña Entreno = listado (`pages/Workout.tsx`) → detalle `/workout/routines/:id` → editor `/new` y `/:id/edit` (`pages/RoutineEdit.tsx`).
 - Notas personales: lista de notas por ejercicio (`api/notes.ts`, hooks `useExerciseNotes`/`useExerciseNoteMutations`). UI en `ExerciseNotes`:
   lista con chincheta (`Pin`) como viñeta, sin separadores, cada nota tocable + "Añadir nota"; crear/editar/eliminar en un `BottomSheet`.
 - **Ejercicios custom**: `createExercise` en `api/exercises.ts` (hook `useCreateExercise`), `custom: true` en el tipo. Se marcan con `CustomBadge` ("CUSTOM",
@@ -142,17 +143,19 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
   | `group` | 12 | un elemento ↔ su contenido: miniatura ↔ texto, título de bloque ↔ su tabla, etiqueta ↔ campo, padding vertical de fila (`py-group`), acción que sigue a un formulario ("Añadir ejercicio") |
   | `gutter` | 16 | margen lateral de página y de hoja (`px-gutter`) |
   | `section` | 24 | cabecera ↔ contenido (`pt-section`), entre secciones, vacíos, final de página (`pb-section`), acción aislada al final de una página de lectura ("Eliminar rutina") |
-  | `block` | 32 | entre bloques grandes repetidos: ejercicios de una rutina, entrenos del historial |
+  | `block` | 32 | entre bloques grandes repetidos: ejercicios del editor de rutinas. Con tablas a todo el ancho (detalle de rutina, historial) no hay hueco: la franja del título (`py-row`) separa una tabla de la siguiente |
   Exentos: el interior de primitivas (`ui/*`, padding de campos y botones, celdas de tabla, badges), ajustes ópticos de 1–2 px
   (`-ml-3` del botón volver, offsets de la línea de tiempo), tamaños (`h-11`, `size-*`) y las zonas seguras.
   Un espaciado nuevo se añade a la escala **y** al `theme.spacing` de `createCn` en `src/lib/utils.ts`.
+- **Iconos sueltos**: en filas, opciones y botones el icono va solo, sin caja, círculo ni badge de fondo (salvo `OptionGrid`).
 - **Patrones estandarizados**: antes de inventar un estilo, buscar el token o componente que ya lo resuelve (tipografía, espaciado,
   variantes de botón, `Page`/`PageHeader`, `BottomSheet`…). Si un patrón nuevo se repite, se convierte en token o componente
   compartido y se documenta aquí en el mismo cambio.
 - `cn` siempre desde `@/lib/utils`. Al añadir un componente de shadcn, cambiar su `import { cn } from "cn"` por ese.
 - Radios bajos (el usuario no quiere esquinas muy redondeadas): `rounded-lg` 10px campos y botones, `rounded-md` 8px miniaturas,
   `rounded-sm` etiquetas. Sin cápsulas salvo el círculo del icono en `OptionGrid`.
-- Listas: filas sobre el fondo separadas por línea fina (`border-b`, la lista lleva `border-t`), **sin tarjetas y sin números de fila**.
+- Listas: filas sobre el fondo separadas por línea fina **solo entre filas** (`divide-y` en la lista; nada encima de la primera ni
+  debajo de la última; las filas no llevan borde), **sin tarjetas y sin números de fila**.
   Fotos de ejercicio en gris (`grayscale`) en las listas.
 
 ## Componentes (reutilizar antes de crear; todo componentizado)
@@ -165,17 +168,18 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 | Acción con acento suave (crear, filtro activo) | `Button variant="tint"` |
 | Pantalla (toda página) | `Page header={<PageHeader…/>}`: cabecera fija y solo el contenido con scroll; el documento no hace scroll (`pageScroller()` para leer/mover el scroll) |
 | Cabecera de página | `PageHeader` (`title`, `eyebrow` en mono, `action` a la derecha, hijos = buscador/filtros/pestañas; con `onBack` es subpágina: botón volver y título más pequeño) |
-| Título de sección | `SectionLabel` (mono, mayúsculas, gris) |
+| Título de sección | `SectionLabel` (mono, mayúsculas, gris) para etiquetas de grupo; si debajo hay tablas o bloques con cabeceras mono (p. ej. "Ejercicios" en el detalle de rutina), un `h2` `text-heading` para que la jerarquía se lea |
 | Pestañas dentro de una página | `Tabs`/`TabsList`/`TabsTrigger` de `ui/tabs.tsx` (variante `line` por defecto, ya con el estilo de la app); el `TabsList` va como hijo de `PageHeader` |
 | Texto largo | `Textarea` (mismo aspecto que `Input`) |
 | Error de una acción (guardar, borrar…) | Toast de Sonner (`ui/sonner.tsx`, `<Toaster/>` en `AppRoutes`). Toda mutación fallida lo muestra sola (`toastMutationErrors` en `lib/queryClient.ts`): **no pintar errores en la página**. Mensajes en español; los de Supabase se traducen en `must()` |
 | Hoja desde abajo | `BottomSheet` (shadcn Drawer/vaul; `tall`, `header`, `footer` fijo). En el `footer`, botones con fondo (`default`/`secondary`/`destructive`), **nunca `ghost`**. Opciones dentro de una hoja sin separadores: filas espaciadas y la elegida con `bg-primary/10` |
+| Acciones de una página o elemento (editar, eliminar…) | Botón `⋯` (`Ellipsis`, ghost) en la cabecera → `OptionsSheet` (`components/OptionsSheet.tsx`): sin cabecera visible (`hideTitle`), filas de 48px con `row` entre ellas y `gutter` entre icono y texto, icono suelto (sin caja ni badge) + texto, sin separadores, la destructiva en rojo. Nada de botones sueltos de editar/eliminar en la página. Eliminar abre después su hoja de confirmación |
 | Buscar en la biblioteca | `ExerciseSearch` (buscador + filtros Equipo/Músculos, `ExerciseFilters`): página Ejercicios (en la URL) y `ExercisePickerSheet` (en estado) |
 | Filtro | `FilterSheet`: botón con badge del nº activo → hoja con `OptionGrid`, borrador + "Eliminar filtros"/"Mostrar N resultados". Los filtros activos **no** se listan fuera de la hoja |
 | Elegir entre opciones con icono | `OptionGrid` (simple o múltiple, lo decide `onToggle`); grupos en `features/exercises/components/exerciseOptions.tsx` |
-| Historial de series | `ExerciseHistory`: línea de tiempo (punto `bg-primary` + línea vertical) por entreno; tabla SERIE · KG · REPS con filas pares en `bg-muted`, mejor serie en el acento |
+| Historial de series | `ExerciseHistory`: línea de tiempo (punto `bg-primary` + línea vertical) por entreno; título del entreno en una franja `bg-card` a todo el ancho (`border-y`) y debajo la tabla SERIE · KG · REPS, también a todo el ancho y sobre el fondo: cabecera y filas sin separadores, filas pares con un fondo muy sutil (`even:bg-muted/40`), `pb-row` bajo la tabla y el nº de serie como `SetTag` (`components/SetTag.tsx`; en el acento la serie A o la mejor serie). Igual en el detalle de rutina (franja = miniatura + nombre del ejercicio, `RoutineSets` debajo), mejor serie en el acento |
 | Rutinas | `features/routines/`: `RoutineRow` (lista), `RoutineSets` (series SERIE · KG · REPS de solo lectura), `RoutineExerciseEditor` (campos kg/reps; el nº de serie es un botón → `SetSheet`: normal / aproximación "A" / eliminar; `setLabels` numera sin contar las A), `ExercisePickerSheet` (elegir ejercicio del catálogo); edición con `draft.ts` (kg/reps como texto, `parseAmount`) |
-| Fila / miniatura de ejercicio | `ExerciseRow`, `ExerciseThumb`, `CustomBadge`, fotos animadas `ExercisePoses` |
+| Fila / miniatura de ejercicio | `ExerciseRow` (en listas y como cabecera de ejercicio: `detail` cambia lo que va tras el músculo, `chevron`, `className` para la franja; el detalle de rutina la usa con "N series"), `ExerciseThumb`, `CustomBadge`, fotos animadas `ExercisePoses` |
 
 Navegación:
 - Los detalles son **páginas con ruta**, no hojas: p. ej. `/exercises/:id` (`pages/ExerciseDetail.tsx`, pestañas Resumen · Historial · Indicaciones;

@@ -1,3 +1,4 @@
+import SetTag from '@/components/SetTag'
 import { setLabels } from '@/features/routines/draft'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -8,7 +9,7 @@ const setCols = 'grid grid-cols-[1fr_4.5rem_4.5rem] items-center gap-x-group'
 /** SERIE · KG · REPS header */
 function SetsHeader({ className }: { className?: string }) {
   return (
-    <div className={cn(setCols, 'text-muted-foreground px-3 pb-1 font-mono text-micro uppercase', className)}>
+    <div className={cn(setCols, 'text-muted-foreground px-gutter py-2 font-mono text-micro uppercase', className)}>
       <span>Serie</span>
       <span className="text-center">Kg</span>
       <span className="text-center">Reps</span>
@@ -16,17 +17,17 @@ function SetsHeader({ className }: { className?: string }) {
   )
 }
 
-// Read-only target sets, as a table with alternating rows (same look as the exercise history)
+// Read-only target sets: header, then the set number as a tag (same look as the exercise history)
 export default function RoutineSets({ sets }: { sets: RoutineSet[] }) {
   const labels = setLabels(sets)
   return (
-    <div>
+    // full-width table, edge to edge of the screen, under the exercise's bg-card strip
+    <div className="-mx-gutter pb-row">
       <SetsHeader />
-      {/* own wrapper: the header must not count for even: */}
       <div>
         {sets.map((s, i) => (
-          <div key={s.id} className={cn(setCols, 'even:bg-muted rounded-md px-3 py-1.5 font-mono text-body tabular-nums')}>
-            <span className={labels[i] === 'A' ? 'text-primary font-bold' : 'text-muted-foreground'}>{labels[i]}</span>
+          <div key={s.id} className={cn(setCols, 'even:bg-muted/40 px-gutter py-1.5 font-mono text-body tabular-nums')}>
+            <SetTag label={labels[i]} accent={labels[i] === 'A'} />
             <span className="text-center">{s.weight == null ? '—' : formatNumber(s.weight)}</span>
             <span className="text-center">{s.reps ?? '—'}</span>
           </div>

@@ -9,6 +9,7 @@ export default function BottomSheet({
   title,
   header,
   tall,
+  hideTitle,
   footer,
   children,
 }: {
@@ -19,6 +20,8 @@ export default function BottomSheet({
   header?: ReactNode
   /** almost full screen, for long lists or details */
   tall?: boolean
+  /** menus: no visible header (the title stays for screen readers) */
+  hideTitle?: boolean
   /** fixed actions at the bottom (e.g. "Eliminar filtros" / "Mostrar resultados") */
   footer?: ReactNode
   children: ReactNode
@@ -26,10 +29,14 @@ export default function BottomSheet({
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className={cn('group/sheet mx-auto max-w-lg data-[vaul-drawer-direction=bottom]:max-h-[92dvh]', tall && 'h-[92dvh]')}>
-        <DrawerHeader className="gap-group border-b">
-          <DrawerTitle className="text-heading">{title}</DrawerTitle>
-          {header}
-        </DrawerHeader>
+        {hideTitle ? (
+          <DrawerTitle className="sr-only">{title}</DrawerTitle>
+        ) : (
+          <DrawerHeader className="gap-group border-b">
+            <DrawerTitle className="text-heading">{title}</DrawerTitle>
+            {header}
+          </DrawerHeader>
+        )}
         <div
           className={cn(
             'min-h-0 flex-1 overflow-y-auto px-gutter pt-section',

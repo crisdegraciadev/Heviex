@@ -1,5 +1,5 @@
 import { uid } from '@/lib/format'
-import type { Routine } from '@/types'
+import type { Routine, Workout } from '@/types'
 
 // Routine being edited: kg/reps as the text typed in the fields ("62,5", "") and converted when saving
 
@@ -42,3 +42,16 @@ export function setLabels(sets: { warmup?: true }[]): string[] {
 }
 
 export const newExercise = (exerciseId: string): DraftExercise => ({ id: uid(), exerciseId, sets: [nextSet([])] })
+
+/** New workout from a routine: same exercises with its target sets prefilled and none done yet */
+export const workoutFromRoutine = (r: Routine, now = new Date()): Workout => ({
+  id: uid(),
+  name: r.name,
+  routineId: r.id,
+  startedAt: now.toISOString(),
+  exercises: r.exercises.map((e) => ({
+    id: uid(),
+    exerciseId: e.exerciseId,
+    sets: e.sets.map((s) => ({ id: uid(), weight: s.weight, reps: s.reps, done: false })),
+  })),
+})

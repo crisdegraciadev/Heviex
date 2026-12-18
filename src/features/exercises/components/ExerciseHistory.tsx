@@ -1,3 +1,4 @@
+import SetTag from '@/components/SetTag'
 import { useExerciseHistory } from '@/features/exercises/queries'
 import { formatDate, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -24,35 +25,37 @@ export default function ExerciseHistory({ exerciseId }: { exerciseId: string }) 
     )
 
   return (
-    <ul className="pt-section pb-section">
+    <ul className="pb-section">
       {entries.map(({ workout, sets }, n) => {
         const best = bestIndex(sets)
         return (
           // timeline: an accent dot per workout, joined by a thin vertical line
-          <li key={workout.id} className="relative pb-block pl-6 last:pb-0">
-            <span aria-hidden className="bg-primary absolute top-[7px] left-0 size-2.5 rounded-full" />
-            {n < entries.length - 1 && <span aria-hidden className="bg-border absolute top-6 -bottom-[3px] left-[4.5px] w-px" />}
-            <h3 className="text-heading truncate">{workout.name}</h3>
-            <p className="text-muted-foreground mt-stack font-mono text-label uppercase">{formatDate(workout.startedAt)}</p>
+          <li key={workout.id} className="relative pl-6">
+            <span aria-hidden className="bg-primary absolute z-10 top-[calc(var(--spacing-row)+7px)] left-0 size-2.5 rounded-full" />
+            {n < entries.length - 1 && <span aria-hidden className="bg-border absolute z-10 top-[calc(var(--spacing-row)+1.5rem)] -bottom-[calc(var(--spacing-row)+7px)] left-[4.5px] w-px" />}
+            {/* full-width bg-card strip from the screen's left edge (under the timeline) to the right one; text stays aligned */}
+            <div className="bg-card -mr-gutter -ml-[calc(1.5rem+var(--spacing-gutter))] border-y py-row pr-gutter pl-[calc(1.5rem+var(--spacing-gutter))]">
+              <h3 className="text-heading truncate">{workout.name}</h3>
+              <p className="text-muted-foreground mt-stack font-mono text-label uppercase">{formatDate(workout.startedAt)}</p>
+            </div>
 
-            <div className="mt-group">
-              <div className={cn(cols, 'text-muted-foreground px-3 pb-1 font-mono text-micro uppercase')}>
+            <div className="-mr-gutter -ml-[calc(1.5rem+var(--spacing-gutter))] pb-row">
+              <div className={cn(cols, 'text-muted-foreground py-2 pr-gutter pl-[calc(1.5rem+var(--spacing-gutter))] font-mono text-micro uppercase')}>
                 <span>Serie</span>
                 <span className="text-center">Kg</span>
                 <span className="text-center">Reps</span>
               </div>
-              {/* alternating rows highlighted, like a table */}
               <div>
                 {sets.map((s, i) => (
                   <div
                     key={s.id}
                     className={cn(
                       cols,
-                      'even:bg-muted rounded-md px-3 py-1.5 font-mono text-body tabular-nums',
+                      'even:bg-muted/40 py-1.5 pr-gutter pl-[calc(1.5rem+var(--spacing-gutter))] font-mono text-body tabular-nums',
                       i === best && 'text-primary font-bold',
                     )}
                   >
-                    <span className={cn(i !== best && 'text-muted-foreground')}>{i + 1}</span>
+                    <SetTag label={String(i + 1)} accent={i === best} />
                     <span className="text-center">{s.weight == null ? '—' : formatNumber(s.weight)}</span>
                     <span className="text-center">{s.reps ?? '—'}</span>
                   </div>

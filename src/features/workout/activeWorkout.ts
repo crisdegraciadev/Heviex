@@ -13,6 +13,8 @@ export function setActiveWorkout(next: Workout | null | ((w: Workout) => Workout
   listeners.forEach((l) => l())
 }
 
+export const getActiveWorkout = () => current
+
 export function useActiveWorkout() {
   return useSyncExternalStore(
     (l) => (listeners.add(l), () => listeners.delete(l)),

@@ -1,8 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { saveWorkout } from '@/api/workouts'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { listWorkouts, saveWorkout } from '@/api/workouts'
 import type { Workout } from '@/types'
 
 export const workoutKeys = { all: ['workouts'] as const }
+
+export const useWorkouts = () => useQuery({ queryKey: workoutKeys.all, queryFn: listWorkouts })
 
 /** Saves a finished workout and refreshes what depends on it (workout list, exercise history) */
 export function useSaveWorkout() {

@@ -32,11 +32,13 @@ it('create, view, edit and delete a routine', async () => {
   // detail
   await user.click(screen.getByRole('button', { name: /Torso/ }))
   expect(await screen.findByRole('heading', { name: 'Torso' })).toBeInTheDocument()
-  expect(screen.getByText('Bench Press')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /Bench Press/ })).toHaveTextContent('Pecho · 2 series') // main muscle · working sets
   expect(screen.getAllByText('62,5')).toHaveLength(2)
 
   // edit: rename and drop the 2nd set
-  await user.click(screen.getByRole('button', { name: 'Editar rutina' }))
+  // edit and delete live in the options sheet (⋯)
+  await user.click(screen.getByRole('button', { name: 'Opciones de la rutina' }))
+  await user.click(await screen.findByRole('button', { name: 'Editar rutina' }))
   const name = await screen.findByRole('textbox', { name: 'Nombre de la rutina' })
   await user.clear(name)
   await user.type(name, 'Torso A')
@@ -59,7 +61,8 @@ it('create, view, edit and delete a routine', async () => {
   expect(screen.getByText('A')).toBeInTheDocument() // approach set label in the detail
 
   // delete (with confirmation)
-  await user.click(screen.getByRole('button', { name: 'Eliminar rutina' }))
+  await user.click(screen.getByRole('button', { name: 'Opciones de la rutina' }))
+  await user.click(await screen.findByRole('button', { name: 'Eliminar rutina' }))
   await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Eliminar' }))
   expect(await screen.findByText(/Aún no tienes rutinas/)).toBeInTheDocument()
 })
@@ -112,4 +115,45 @@ it('searches routines by name, ignoring accents, and keeps the search in the URL
   await user.clear(screen.getByRole('searchbox', { name: 'Buscar rutina' }))
   await user.type(screen.getByRole('searchbox', { name: 'Buscar rutina' }), 'zzz')
   expect(screen.getByText('Sin resultados.')).toBeInTheDocument()
+})
+
+it('does not save an empty routine or a repeated name, and says why', async () => {
+  const { user } = renderApp('/workout/routines/new')
+  await user.type(await screen.findByRole('textbox', { name: 'Nombre de la rutina' }), 'Pierna')
+  await user.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(await screen.findByText('Añade al menos un ejercicio')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Añadir ejercicio' }))
+  await user.click(await screen.findByRole('button', { name: /Bench Press/ }))
+  await user.click(screen.getByRole('button', { name: 'Guardar' }))
+  await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent(/^\/workout$/))
+
+  await user.click(screen.getAllByRole('button', { name: 'Crear rutina' })[0])
+  await user.type(await screen.findByRole('textbox', { name: 'Nombre de la rutina' }), ' PIERNA ')
+  await user.click(screen.getByRole('button', { name: 'Añadir ejercicio' }))
+  await user.click(await screen.findByRole('button', { name: /Bench Press/ }))
+  await user.click(screen.getByRole('button', { name: 'Guardar' }))
+  expect(await screen.findByText('Ya tienes una rutina con ese nombre')).toBeInTheDocument()
+  expect(screen.getByTestId('url')).toHaveTextContent('/workout/routines/new')
+})
+
+it('"Empezar entreno" starts a workout from the routine (and never overwrites one in progress)', async () => {
+  const { setActiveWorkout, getActiveWorkout } = await import('@/features/workout/activeWorkout')
+  const routine = { id: 'r1', name: 'Pierna', createdAt: '2026-01-01T00:00:00Z', exercises: [{ id: 'e1', exerciseId: 'Bench_Press', sets: [{ id: 's1', weight: 60, reps: 8 }] }] }
+  await routinesApi.saveRoutine(routine)
+
+  const first = renderApp('/workout/routines/r1')
+  expect(await screen.findByRole('heading', { name: 'Ejercicios' })).toBeInTheDocument()
+  await first.user.click(screen.getByRole('button', { name: 'Empezar entreno' }))
+  await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent('/workout/active'))
+  const started = getActiveWorkout()
+  expect(started).toMatchObject({ name: 'Pierna', exercises: [{ exerciseId: 'Bench_Press', sets: [{ weight: 60, reps: 8, done: false }] }] })
+  first.unmount()
+
+  // already in progress: back to it, unchanged
+  const second = renderApp('/workout/routines/r1')
+  await second.user.click(await screen.findByRole('button', { name: 'Empezar entreno' }))
+  await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent('/workout/active'))
+  expect(getActiveWorkout()).toBe(started)
+  setActiveWorkout(null)
 })

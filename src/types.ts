@@ -22,6 +22,7 @@ export type Workout = {
   name: string
   startedAt: string // ISO
   finishedAt?: string // ISO
+  routineId?: string // routine it was started from (progress chart)
   exercises: WorkoutExercise[]
 }
 

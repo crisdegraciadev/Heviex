@@ -15,4 +15,11 @@ void preloadApp().then(() => {
     </StrictMode>,
   )
   requestAnimationFrame(() => requestAnimationFrame(hideSplash))
+  // dev: ?seed=<routine name> fills that routine's history (src/devSeedRoutine.ts)
+  const seed = import.meta.env.DEV && new URLSearchParams(location.search).get('seed')
+  if (seed)
+    void import('./devSeedRoutine')
+      .then((m) => m.seedRoutineHistory(seed))
+      .then(() => import('./lib/queryClient'))
+      .then(({ queryClient }) => queryClient.invalidateQueries())
 })
