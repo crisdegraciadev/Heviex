@@ -27,7 +27,7 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default: "bg-muted",
-        // Heviex: pestañas de página, a todo el ancho con línea inferior
+        // Heviex: page tabs, full width with a bottom line
         line: "w-full gap-1 border-b bg-transparent p-0 group-data-horizontal/tabs:h-11",
       },
     },

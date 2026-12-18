@@ -1,6 +1,6 @@
 import type { Exercise, Workout, WorkoutSet } from '@/types'
 
-// Mini catálogo para tests (misma forma que public/exercises.json)
+// Mini catalog for tests (same shape as public/exercises.json)
 const base = { level: 'beginner', category: 'strength', instructions: [], images: [] as string[] }
 export const CATALOG: Exercise[] = [
   { ...base, id: 'Barbell_Squat', name: 'Barbell Squat', equipment: 'barbell', primaryMuscles: ['quadriceps'], secondaryMuscles: ['glutes', 'hamstrings'], instructions: ['Baja.', 'Sube.'], images: ['Barbell_Squat/0.jpg', 'Barbell_Squat/1.jpg'] },

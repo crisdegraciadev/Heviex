@@ -12,28 +12,28 @@
     --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
     --color-nav: var(--nav);
 
-    /* Escala tipográfica de Heviex: usar SOLO estos tamaños (text-display… text-micro).
-       Sans: display/title/heading/body/small. Mono mayúsculas: control/label/micro (ya llevan su tracking). */
-    --text-display: 2rem; /* 32 · título de página */
+    /* Heviex type scale: use ONLY these sizes (text-display… text-micro).
+       Sans: display/title/heading/body/small. Uppercase mono: control/label/micro (tracking included). */
+    --text-display: 2rem; /* 32 · page title */
     --text-display--line-height: 1.1;
     --text-display--letter-spacing: -0.025em;
     --text-display--font-weight: 800;
-    --text-title: 1.5rem; /* 24 · título de subpágina */
+    --text-title: 1.5rem; /* 24 · subpage title */
     --text-title--line-height: 1.2;
     --text-title--letter-spacing: -0.02em;
     --text-title--font-weight: 800;
-    --text-heading: 1.0625rem; /* 17 · título de bloque: entreno, hoja */
+    --text-heading: 1.0625rem; /* 17 · block title: workout, sheet */
     --text-heading--line-height: 1.3;
     --text-heading--font-weight: 700;
-    --text-body: 0.9375rem; /* 15 · texto principal, nombres de fila, datos */
+    --text-body: 0.9375rem; /* 15 · body text, row names, data */
     --text-body--line-height: 1.5;
-    --text-small: 0.875rem; /* 14 · texto secundario, vacíos, opciones */
+    --text-small: 0.875rem; /* 14 · secondary text, empty states, options */
     --text-small--line-height: 1.45;
-    --text-control: 0.75rem; /* 12 mono · pestañas, botones de filtro */
+    --text-control: 0.75rem; /* 12 mono · tabs, filter buttons */
     --text-control--letter-spacing: 0.06em;
-    --text-label: 0.6875rem; /* 11 mono · eyebrow, títulos de sección, meta, fechas */
+    --text-label: 0.6875rem; /* 11 mono · eyebrow, section titles, meta, dates */
     --text-label--letter-spacing: 0.08em;
-    --text-micro: 0.625rem; /* 10 mono · barra de pestañas, cabeceras de tabla, badges */
+    --text-micro: 0.625rem; /* 10 mono · tab bar, table headers, badges */
     --text-micro--letter-spacing: 0.08em;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -76,7 +76,7 @@
 }
 
 :root {
-    /* Heviex: tema único oscuro. --primary es el acento (configurable en el futuro) */
+    /* Heviex: single dark theme. --primary is the accent (configurable in the future) */
     --background: #121215;
     --foreground: #F4F3F8;
     --card: #1B1B21;
@@ -113,7 +113,7 @@
 }
 
 .dark {
-    /* Heviex: tema único oscuro. --primary es el acento (configurable en el futuro) */
+    /* Heviex: single dark theme. --primary is the accent (configurable in the future) */
     --background: #121215;
     --foreground: #F4F3F8;
     --card: #1B1B21;
@@ -159,11 +159,11 @@
     @apply font-sans;
     }
 }
-/* iOS PWA: sin rebote al hacer scroll ni zoom con doble toque */
-/* App de pantalla fija: el documento no hace scroll, solo el contenido de cada página (components/Page.tsx).
-   #root fijo a toda la pantalla: evita los fallos de iOS 26 con elementos fixed al fondo en PWAs instaladas. */
+/* iOS PWA: no scroll bounce or double-tap zoom */
+/* Fixed-screen app: the document doesn't scroll, only each page's content (components/Page.tsx).
+   #root fixed to the full screen: avoids iOS 26 bugs with bottom fixed elements in installed PWAs. */
 html, body {
-  color-scheme: dark; /* barras de scroll claras sobre fondo oscuro */
+  color-scheme: dark; /* light scrollbars on dark background */
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
@@ -175,12 +175,12 @@ html, body {
   inset: 0;
 }
 
-/* Alterna las dos fotos del ejercicio (inicio ↔ final) */
-/* Transiciones de navegación (src/lib/navigation.ts): push/pop como iOS y fundido corto entre pestañas */
+/* Alternates the two exercise photos (start ↔ end) */
+/* Navigation transitions (src/lib/navigation.ts): iOS-like push/pop and a short fade between tabs */
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation-duration: 0.25s;
-    animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1); /* arranca rápido y frena suave */
+    animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1); /* starts fast and eases out */
     animation-fill-mode: both;
 }
 html[data-nav='forward']::view-transition-old(root) { animation-name: vt-push-out; }

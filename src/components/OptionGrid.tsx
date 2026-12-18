@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils'
 export type Option = { value: string; label: string; icon?: ReactNode }
 export type OptionGroup = { label?: string; options: Option[] }
 
-// Rejilla de tarjetas seleccionables (icono en círculo + texto). Sirve para selección
-// simple o múltiple: quien la usa decide qué hace onToggle.
+// Grid of selectable cards (icon in a circle + text). Works for single or multiple
+// selection: the caller decides what onToggle does.
 export default function OptionGrid({
   groups,
   selected,

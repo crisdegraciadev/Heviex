@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
 import { AppRoutes } from '@/App'
 
-// Muestra la URL actual para poder comprobar navegaciones
+// Shows the current URL so navigations can be checked
 function CurrentUrl() {
   const { pathname, search } = useLocation()
   return <output data-testid="url">{pathname + search}</output>
@@ -13,7 +13,7 @@ function CurrentUrl() {
 
 const newClient = () => new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 
-/** Monta la app completa (rutas reales, caché nueva) en `route` */
+/** Mounts the full app (real routes, fresh cache) at `route` */
 export function renderApp(route: string) {
   const client = newClient()
   const user = userEvent.setup()
@@ -28,7 +28,7 @@ export function renderApp(route: string) {
   return { ...result, user, client }
 }
 
-/** Monta un componente suelto con caché y router */
+/** Mounts a single component with cache and router */
 export function renderWithProviders(ui: ReactElement) {
   const client = newClient()
   const user = userEvent.setup()

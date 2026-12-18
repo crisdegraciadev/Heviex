@@ -1,10 +1,10 @@
-// Rutas de la app: construirlas siempre desde aquí, no con strings sueltos
+// App routes: always build them from here, never with loose strings
 export const paths = {
   home: '/',
-  workout: '/entrenamiento',
-  activeWorkout: '/entrenamiento/activo',
-  exercises: '/ejercicios',
-  exercise: (id: string) => `/ejercicios/${encodeURIComponent(id)}`,
-  exercisePattern: '/ejercicios/:id', // para <Route path>
-  profile: '/perfil',
+  workout: '/workout',
+  activeWorkout: '/workout/active',
+  exercises: '/exercises',
+  exercise: (id: string) => `/exercises/${encodeURIComponent(id)}`,
+  exercisePattern: '/exercises/:id', // for <Route path>
+  profile: '/profile',
 }

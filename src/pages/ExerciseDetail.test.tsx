@@ -2,37 +2,37 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/test/render'
 
-describe('detalle de ejercicio', () => {
-  it('abre en Resumen con músculos principales y secundarios', async () => {
-    renderApp('/ejercicios/Barbell_Squat')
+describe('exercise detail', () => {
+  it('opens on Resumen with primary and secondary muscles', async () => {
+    renderApp('/exercises/Barbell_Squat')
     expect(await screen.findByRole('heading', { name: 'Barbell Squat' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Resumen' })).toHaveAttribute('data-state', 'active')
     expect(screen.getByText('Cuádriceps')).toBeInTheDocument()
     expect(screen.getByText('Glúteos, Isquios')).toBeInTheDocument()
   })
 
-  it('sin músculos secundarios no muestra esa línea', async () => {
-    renderApp('/ejercicios/Crunch')
+  it('hides the secondary muscles line when there are none', async () => {
+    renderApp('/exercises/Crunch')
     await screen.findByRole('heading', { name: 'Crunch' })
     expect(screen.queryByText('Secundarios')).not.toBeInTheDocument()
   })
 
-  it('cambia de pestaña y la guarda en la URL', async () => {
-    const { user } = renderApp('/ejercicios/Barbell_Squat')
+  it('switches tab and stores it in the URL', async () => {
+    const { user } = renderApp('/exercises/Barbell_Squat')
     await user.click(await screen.findByRole('tab', { name: 'Indicaciones' }))
     expect(screen.getByText('Baja.')).toBeInTheDocument()
-    expect(screen.getByTestId('url').textContent).toBe('/ejercicios/Barbell_Squat?tab=indicaciones')
+    expect(screen.getByTestId('url').textContent).toBe('/exercises/Barbell_Squat?tab=instructions')
   })
 
-  it('volver lleva al catálogo si se entró directo', async () => {
-    const { user } = renderApp('/ejercicios/Crunch')
+  it('back goes to the catalog when entered directly', async () => {
+    const { user } = renderApp('/exercises/Crunch')
     await user.click(await screen.findByRole('button', { name: 'Volver' }))
-    expect(screen.getByTestId('url').textContent).toBe('/ejercicios')
+    expect(screen.getByTestId('url').textContent).toBe('/exercises')
   })
 
-  it('un id que no existe redirige al catálogo', async () => {
-    renderApp('/ejercicios/no-existe')
+  it('a non-existent id redirects to the catalog', async () => {
+    renderApp('/exercises/missing')
     expect(await screen.findByText('Barbell Squat')).toBeInTheDocument()
-    expect(screen.getByTestId('url').textContent).toBe('/ejercicios')
+    expect(screen.getByTestId('url').textContent).toBe('/exercises')
   })
 })

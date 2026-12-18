@@ -3,12 +3,12 @@ import ExercisePoses from '@/features/exercises/components/ExercisePoses'
 import SectionLabel from '@/components/SectionLabel'
 import type { Exercise } from '@/types'
 
-// Pestaña "Indicaciones": cómo se hace el ejercicio + notas personales
+// "Indicaciones" tab: how to do the exercise + personal notes
 export default function ExerciseInstructions({ exercise }: { exercise: Exercise }) {
   return (
-    // sin foto (p. ej. custom) la primera sección necesita su margen superior
+    // without a photo (e.g. custom) the first section needs its top margin
     <div className="space-y-8 pb-6 [&>section:first-child]:pt-6">
-      {/* a sangre: de borde a borde de la pantalla */}
+      {/* full bleed: edge to edge of the screen */}
       <ExercisePoses exercise={exercise} className="-mx-4 rounded-none" />
 
       <section>

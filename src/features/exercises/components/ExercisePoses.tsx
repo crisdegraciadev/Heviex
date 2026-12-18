@@ -2,7 +2,7 @@ import { imageUrl } from '@/features/exercises/labels'
 import { cn } from '@/lib/utils'
 import type { Exercise } from '@/types'
 
-// Fotos del ejercicio alternando inicio ↔ final (animación CSS .animate-pose). Nada si no tiene fotos.
+// Exercise photos alternating start ↔ end (CSS animation .animate-pose). Nothing if it has no photos.
 export default function ExercisePoses({ exercise, className }: { exercise: Exercise; className?: string }) {
   const [start, end] = exercise.images
   if (!start) return null

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Workout } from '@/types'
 
-// El entreno en curso vive solo en el dispositivo (como en Hevy): sobrevive a que iOS mate la PWA.
+// The workout in progress lives only on the device (like in Hevy): it survives iOS killing the PWA.
 const KEY = 'heviex.activeWorkout'
 const listeners = new Set<() => void>()
 let current: Workout | null = JSON.parse(localStorage.getItem(KEY) ?? 'null')

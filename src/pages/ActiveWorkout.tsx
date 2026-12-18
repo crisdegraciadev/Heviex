@@ -20,7 +20,7 @@ import type { Exercise, Workout, WorkoutExercise, WorkoutSet } from '@/types'
 
 const REST_SECONDS = 90
 
-// Los tiempos se derivan de timestamps, no de contadores: iOS congela los timers en segundo plano.
+// Times are derived from timestamps, not counters: iOS freezes timers in the background.
 function useNow() {
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function ActiveWorkout() {
   const now = useNow()
   const exercises = useExercises()
   const saveWorkout = useSaveWorkout()
-  // ponytail: el descanso no se persiste; se pierde al salir de la pantalla. Guardarlo en el store si molesta.
+  // ponytail: rest is not persisted; it's lost when leaving the screen. Store it if it gets annoying.
   const [restEndsAt, setRestEndsAt] = useState<number | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [finishOpen, setFinishOpen] = useState(false)
@@ -243,7 +243,7 @@ function ExerciseBlock({
   )
 }
 
-// Texto local para no perder "22," mientras se escribe; el teclado iOS en español usa coma decimal.
+// Local text so "22," isn't lost while typing; the Spanish iOS keyboard uses a decimal comma.
 function NumberInput({ value, decimal, onValue }: { value: number | null; decimal?: boolean; onValue: (n: number | null) => void }) {
   const [text, setText] = useState(value?.toString().replace('.', ',') ?? '')
   return (

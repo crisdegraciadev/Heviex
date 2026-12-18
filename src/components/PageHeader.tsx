@@ -3,8 +3,8 @@ import { ChevronLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-// Cabecera fija de página; respeta la zona del notch.
-// Con onBack es una subpágina: botón de volver y título más pequeño (admite nombres largos).
+// Fixed page header; respects the notch area.
+// With onBack it's a subpage: back button and smaller title (fits long names).
 export default function PageHeader({
   title,
   eyebrow,
@@ -14,9 +14,9 @@ export default function PageHeader({
   children,
 }: {
   title: string
-  /** línea pequeña en mono sobre el título, p. ej. "Biblioteca · 887 ejercicios" */
+  /** small mono line above the title, e.g. "Biblioteca · 887 ejercicios" */
   eyebrow?: ReactNode
-  /** botón a la derecha del título, p. ej. crear */
+  /** button to the right of the title, e.g. create */
   action?: ReactNode
   onBack?: () => void
   className?: string
@@ -25,13 +25,13 @@ export default function PageHeader({
   return (
     <header
       className={cn(
-        // margen extra bajo el notch: iOS 26 desenfoca una franja algo más alta que la barra de estado
+        // extra margin under the notch: iOS 26 blurs a strip slightly taller than the status bar
         'bg-background shrink-0 space-y-3 px-4 pt-[max(calc(env(safe-area-inset-top)+0.75rem),1rem)] pb-3',
         className,
       )}
     >
       <div className="flex items-end justify-between gap-3">
-        {/* en subpáginas el botón de volver va a la izquierda, centrado respecto al título */}
+        {/* on subpages the back button goes on the left, centered against the title */}
         <div className="flex min-w-0 items-center">
           {onBack && (
             <Button variant="ghost" size="icon-lg" className="-ml-3 shrink-0" aria-label="Volver" onClick={onBack}>

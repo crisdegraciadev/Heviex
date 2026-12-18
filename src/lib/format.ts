@@ -1,6 +1,6 @@
 import type { Workout } from '@/types'
 
-// UUID v4 sin crypto.randomUUID, que no existe en contexto inseguro (http://IP-local desde el iPhone)
+// UUID v4 without crypto.randomUUID, which doesn't exist in an insecure context (http://local-IP from the iPhone)
 export const uid = () =>
   '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
     (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16),
@@ -20,8 +20,8 @@ export const volume = (w: Workout) =>
 /** "14 dic 2026" */
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
 
-/** decimales con coma: 82,5 */
+/** decimal comma: 82,5 */
 export const formatNumber = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 })
 
-/** minúsculas y sin tildes, para buscar */
+/** lowercase and without accents, for searching */
 export const normalize = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()

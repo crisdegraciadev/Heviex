@@ -4,19 +4,19 @@ import type { Exercise } from '@/types'
 
 const muscles = (list: string[]) => list.map((m) => MUSCLES[m] ?? m).join(', ')
 
-// Pestaña "Resumen": foto + músculos que trabaja
+// "Resumen" tab: photo + muscles worked
 export default function ExerciseSummary({ exercise }: { exercise: Exercise }) {
   const rows = [
     { label: 'Principal', value: muscles(exercise.primaryMuscles), accent: true },
     { label: 'Secundarios', value: muscles(exercise.secondaryMuscles) },
-  ].filter((r) => r.value) // sin dato, la línea no aparece
+  ].filter((r) => r.value) // no data, no line
   return (
-    // sin foto (p. ej. custom) la ficha necesita su margen superior
+    // without a photo (e.g. custom) the card needs its top margin
     <div className="space-y-4 pb-6 [&>dl:first-child]:mt-6">
-      {/* a sangre, igual que en Indicaciones */}
+      {/* full bleed, same as in Indicaciones */}
       <ExercisePoses exercise={exercise} className="-mx-4 rounded-none" />
 
-      {/* ficha compacta: una línea por dato */}
+      {/* compact card: one line per field */}
       <dl className="text-small space-y-1.5">
         {rows.map((r) => (
           <div key={r.label} className="flex items-baseline gap-2">

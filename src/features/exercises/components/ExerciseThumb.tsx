@@ -2,7 +2,7 @@ import { Dumbbell } from 'lucide-react'
 import { imageUrl } from '@/features/exercises/labels'
 import type { Exercise } from '@/types'
 
-// Miniatura en gris; sin foto (p. ej. ejercicios custom) → hueco discontinuo con mancuerna
+// Grayscale thumbnail; without a photo (e.g. custom exercises) → dashed slot with a dumbbell
 export default function ExerciseThumb({ exercise }: { exercise: Exercise }) {
   return exercise.images[0] ? (
     <img

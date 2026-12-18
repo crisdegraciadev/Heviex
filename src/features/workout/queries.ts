@@ -4,7 +4,7 @@ import type { Workout } from '@/types'
 
 export const workoutKeys = { all: ['workouts'] as const }
 
-/** Guarda un entreno terminado y refresca lo que depende de él (lista de entrenos, historial de ejercicios) */
+/** Saves a finished workout and refreshes what depends on it (workout list, exercise history) */
 export function useSaveWorkout() {
   const qc = useQueryClient()
   return useMutation({

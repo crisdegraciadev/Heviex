@@ -1,8 +1,8 @@
 import { Cylinder, Ellipsis, PersonStanding, type LucideIcon } from 'lucide-react'
 
-// Etiquetas en español e iconos de músculos y equipamiento (los datos del catálogo vienen en inglés)
+// Spanish labels and icons for muscles and equipment (catalog data comes in English)
 
-// ponytail: imágenes servidas desde el repo de GitHub; pasarlas a Supabase Storage al migrar
+// ponytail: images served from the GitHub repo; move them to Supabase Storage when migrating
 export const imageUrl = (path: string) =>
   `https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${path}`
 
@@ -19,8 +19,8 @@ export const EQUIPMENT: Record<string, string> = {
   'foam roll': 'Foam roller', 'e-z curl bar': 'Barra Z', other: 'Otro',
 }
 
-// Iconos de RepDB (licencia gratuita con crédito visible: ver Perfil). En public/icons/.
-// Sin equivalente en RepDB → icono de lucide.
+// RepDB icons (free license with visible credit: see Profile). In public/icons/.
+// No RepDB equivalent → lucide icon.
 export const EQUIPMENT_ICONS: Record<string, string | LucideIcon> = {
   'body only': PersonStanding, barbell: 'barbell', dumbbell: 'dumbbell', 'e-z curl bar': 'ez-bar',
   cable: 'cable', machine: 'chest-press-machine', kettlebells: 'kettlebell', bands: 'resistance-band',
@@ -32,7 +32,7 @@ export const MUSCLE_ICONS: Record<string, string> = {
   abdominals: 'rectus-abdominis', abductors: 'abductors', adductors: 'adductors', biceps: 'biceps-brachii',
   calves: 'gastrocnemius', chest: 'pectoralis-major', forearms: 'forearm-flexors', glutes: 'gluteus-maximus',
   hamstrings: 'hamstrings', lats: 'latissimus-dorsi', 'lower back': 'erector-spinae', 'middle back': 'rhomboids',
-  neck: 'trapezius', // RepDB no tiene cuello; el trapecio es lo más cercano
+  neck: 'trapezius', // RepDB has no neck; trapezius is the closest
   quadriceps: 'quadriceps', shoulders: 'lateral-deltoid', traps: 'trapezius', triceps: 'triceps-brachii',
 }
 export const muscleIconUrl = (name: string) => `${import.meta.env.BASE_URL}icons/muscles/${name}.webp`

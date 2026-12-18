@@ -5,22 +5,22 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// En producción se publica en GitHub Pages: https://crisdegraciadev.github.io/Heviex/ (subruta = nombre del repo).
-// En desarrollo (`npm run dev`), en la raíz. Rutas a public/ siempre con import.meta.env.BASE_URL, nunca "/…" a pelo.
+// In production it's published to GitHub Pages: https://crisdegraciadev.github.io/Heviex/ (subpath = repo name).
+// In development (`npm run dev`), at the root. Paths to public/ always via import.meta.env.BASE_URL, never a bare "/…".
 const PAGES_BASE = '/Heviex/'
 
 export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview ? PAGES_BASE : '/', // `vite preview` sirve el build: misma base
+  base: command === 'build' || isPreview ? PAGES_BASE : '/', // `vite preview` serves the build: same base
   plugins: [
     react(),
     tailwindcss(),
-    // GitHub Pages no conoce las rutas de la app: al recargar /Heviex/ejercicios/x sirve 404.html → misma app
+    // GitHub Pages doesn't know the app routes: reloading /Heviex/exercises/x serves 404.html → same app
     { name: 'spa-404', apply: 'build', closeBundle: () => copyFileSync('dist/index.html', 'dist/404.html') },
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff2,json}'],
-        // Fotos de ejercicios: se guardan al verlas, para que funcione sin cobertura en el gimnasio
+        // Exercise photos: cached when viewed, so it works without signal at the gym
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/raw\.githubusercontent\.com\/yuhonas\/free-exercise-db\//,
@@ -42,7 +42,7 @@ export default defineConfig(({ command, isPreview }) => ({
         background_color: '#121215',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '.', // relativa a la base: abre en /Heviex/
+        start_url: '.', // relative to the base: opens at /Heviex/
         scope: '.',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

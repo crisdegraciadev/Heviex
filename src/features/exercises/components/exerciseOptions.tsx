@@ -4,7 +4,7 @@ import { EQUIPMENT, EQUIPMENT_ICONS, MUSCLES, MUSCLE_GROUPS, MUSCLE_ICONS, equip
 
 const byLabel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label)
 
-// tint: pasa el resaltado naranja de RepDB al acento (recolorear está permitido por su licencia)
+// tint: turns RepDB's orange highlight into the accent (recoloring is allowed by its license)
 function IconImg({ src, tint }: { src: string; tint?: boolean }) {
   return <img src={src} alt="" className={tint ? 'size-full object-contain hue-rotate-[240deg] saturate-[.7]' : 'size-full object-contain p-1'} />
 }

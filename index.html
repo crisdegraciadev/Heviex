@@ -7,15 +7,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#121215" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <!-- barra de estado opaca: con black-translucent iOS 26 desenfoca la parte de arriba de la app y calcula mal
-         el alto de pantalla (hueco bajo la barra de pestañas). iOS la lee al instalar: hay que reinstalar el icono -->
+    <!-- opaque status bar: with black-translucent iOS 26 blurs the top of the app and miscalculates
+         the screen height (gap under the tab bar). iOS reads it on install: the icon must be reinstalled -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="color-scheme" content="dark" />
     <meta name="apple-mobile-web-app-title" content="Heviex" />
-    <!-- Pantalla de inicio de iOS (iPhone 12–15, 390×844 @3x); misma imagen que #splash para que no se note el cambio -->
+    <!-- iOS launch screen (iPhone 12–15, 390×844 @3x); same image as #splash so the switch isn't noticeable -->
     <link rel="apple-touch-startup-image" href="/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <title>Heviex</title>
-    <!-- Splash hasta que la app ha precargado lo necesario (src/preload.ts). Colores en hex: aún no hay CSS cargado -->
+    <!-- Splash until the app has preloaded what it needs (src/preload.ts). Hex colors: no CSS loaded yet -->
     <style>
       html { background: #121215; }
       #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #121215; transition: opacity 0.25s ease; }

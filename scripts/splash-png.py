@@ -1,11 +1,11 @@
-# Genera la pantalla de inicio de iOS (iPhone 12–15): fondo #121215 y el logo (#B4A7FF) a 96 px CSS de ancho (@3x).
-# Uso: python3 scripts/splash-png.py public/splash-1170x2532.png  — rehacer si cambian el logo o el acento (y el #splash de index.html)
+# Generates the iOS launch screen (iPhone 12–15): #121215 background and the logo (#B4A7FF) at 96 CSS px wide (@3x).
+# Usage: python3 scripts/splash-png.py public/splash-1170x2532.png  — regenerate if the logo or accent changes (and the #splash in index.html)
 import struct, sys, zlib
 W, H = 1170, 2532
 BG, FG = (0x12, 0x12, 0x15), (0xB4, 0xA7, 0xFF)
 RECTS = [(96,176,48,160,12),(368,176,48,160,12),(56,216,40,80,10),(416,216,40,80,10),(144,236,224,40,8)]  # icon.svg
-k = 288 / 432  # unidades del viewBox (432 de ancho) → px reales
-x0, y0 = W / 2 - 216 * k, H / 2 - 96 * k  # viewBox "40 160 432 192" centrado
+k = 288 / 432  # viewBox units (432 wide) → real px
+x0, y0 = W / 2 - 216 * k, H / 2 - 96 * k  # viewBox "40 160 432 192" centered
 
 def inside(px, py):
     for x, y, w, h, r in RECTS:

@@ -16,13 +16,13 @@ import { useRestoredList } from '@/lib/useRestoredList'
 import { paths } from '@/routes'
 import type { Exercise } from '@/types'
 
-const ROW_HEIGHT = 77 // alto de ExerciseRow (también en contain-intrinsic-size)
+const ROW_HEIGHT = 77 // ExerciseRow height (also in contain-intrinsic-size)
 
 export default function Exercises() {
   const exercises = useExercises()
   const nav = useAppNavigate()
   const list = useRestoredList('exercises', ROW_HEIGHT)
-  // Búsqueda y filtros en la URL: al volver del detalle siguen ahí
+  // Search and filters in the URL: still there when coming back from the detail
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const muscles = params.getAll('m')
@@ -90,7 +90,7 @@ export default function Exercises() {
 
       <ul className="border-t">
         {results.slice(0, list.limit).map((e) => (
-          // filas fuera de pantalla: el navegador se salta su maquetación y pintado (lista larga, 887)
+          // off-screen rows: the browser skips their layout and paint (long list, 887)
           <li key={e.id} className="[contain-intrinsic-size:auto_77px] [content-visibility:auto]">
             <ExerciseRow exercise={e} onClick={() => open(e)} />
           </li>
@@ -102,7 +102,7 @@ export default function Exercises() {
         onOpenChange={setCreating}
         onCreated={(e) => {
           setCreating(false)
-          open(e) // confirma mostrando el ejercicio recién creado
+          open(e) // confirms by showing the newly created exercise
         }}
       />
     </Page>

@@ -1,4 +1,4 @@
-// Forma de free-exercise-db (github.com/yuhonas/free-exercise-db, dominio público)
+// Shape of free-exercise-db (github.com/yuhonas/free-exercise-db, public domain)
 export type Exercise = {
   id: string
   name: string
@@ -7,9 +7,9 @@ export type Exercise = {
   category: string
   primaryMuscles: string[]
   secondaryMuscles: string[]
-  instructions: string[] // en inglés
-  images: string[] // rutas relativas: inicio y final del movimiento
-  /** creado por el usuario (no viene del catálogo) */
+  instructions: string[] // in English
+  images: string[] // relative paths: start and end of the movement
+  /** created by the user (not from the catalog) */
   custom?: true
 }
 
@@ -28,6 +28,7 @@ export type Workout = {
 export type ExerciseNote = {
   id: string
   text: string
-  /** ISO, última edición */
+  /** ISO, last edit */
   updatedAt: string
 }
+

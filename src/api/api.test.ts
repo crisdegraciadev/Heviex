@@ -4,21 +4,21 @@ import { deleteExerciseNote, listExerciseNotes, saveExerciseNote } from '@/api/n
 import { listExerciseHistory, listWorkouts, saveWorkout } from '@/api/workouts'
 import { set, workout } from '@/test/fixtures'
 
-describe('api: ejercicios', () => {
-  it('lista catálogo + custom ordenados por nombre', async () => {
+describe('api: exercises', () => {
+  it('lists catalog + custom sorted by name', async () => {
     await createExercise({ name: '  Abductor casero  ', muscle: 'abductors', equipment: null })
     const list = await listExercises()
     expect(list[0]).toMatchObject({ name: 'Abductor casero', custom: true, primaryMuscles: ['abductors'] })
     expect(list).toHaveLength(5)
   })
 
-  it('no crea ejercicios sin nombre', async () => {
+  it('does not create exercises without a name', async () => {
     await expect(createExercise({ name: '   ', muscle: 'chest', equipment: null })).rejects.toThrow()
   })
 })
 
-describe('api: notas', () => {
-  it('crea (la más reciente primero), edita y borra', async () => {
+describe('api: notes', () => {
+  it('creates (newest first), edits and deletes', async () => {
     await saveExerciseNote('Crunch', { id: 'a', text: 'primera', updatedAt: '2026-01-01' })
     await saveExerciseNote('Crunch', { id: 'b', text: 'segunda', updatedAt: '2026-01-02' })
     expect((await listExerciseNotes('Crunch')).map((n) => n.text)).toEqual(['segunda', 'primera'])
@@ -32,14 +32,14 @@ describe('api: notas', () => {
     expect(localStorage.getItem('heviex.exerciseNotes')).toBe('{}')
   })
 
-  it('migra el formato antiguo (una nota de texto por ejercicio)', async () => {
+  it('migrates the old format (one text note per exercise)', async () => {
     localStorage.setItem('heviex.exerciseNotes', JSON.stringify({ Crunch: 'nota vieja' }))
     expect(await listExerciseNotes('Crunch')).toEqual([expect.objectContaining({ text: 'nota vieja' })])
   })
 })
 
-describe('api: entrenos e historial', () => {
-  it('ordena entrenos del más reciente al más antiguo y sustituye por id', async () => {
+describe('api: workouts and history', () => {
+  it('sorts workouts newest to oldest and replaces by id', async () => {
     await saveWorkout(workout('w1', '2026-12-01T10:00:00Z', []))
     await saveWorkout(workout('w2', '2026-12-05T10:00:00Z', []))
     await saveWorkout(workout('w1', '2026-12-01T10:00:00Z', [], 'Renombrado'))
@@ -48,7 +48,7 @@ describe('api: entrenos e historial', () => {
     expect(list[1].name).toBe('Renombrado')
   })
 
-  it('historial: solo entrenos con el ejercicio y junta sus series si aparece dos veces', async () => {
+  it('history: only workouts with the exercise, merging its sets if it appears twice', async () => {
     await saveWorkout(workout('w1', '2026-12-01T10:00:00Z', [['Crunch', [set(null, 20)]], ['Bench_Press', [set(60, 8)]], ['Crunch', [set(null, 15)]]]))
     await saveWorkout(workout('w2', '2026-12-05T10:00:00Z', [['Bench_Press', [set(70, 5)]]]))
     const history = await listExerciseHistory('Crunch')

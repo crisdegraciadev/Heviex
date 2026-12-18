@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import { Input } from '@/components/ui/input'
 
-// Buscador de la app: campo base con el prompt ">" en el acento
+// App search box: base field with the ">" prompt in the accent
 export default function SearchInput(props: ComponentProps<typeof Input>) {
   return (
     <div className="relative">

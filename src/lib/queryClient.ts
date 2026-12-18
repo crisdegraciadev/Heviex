@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query'
 
-// Caché de datos de toda la app (TanStack Query). Los componentes nunca llaman a src/api/* directamente:
-// usan los hooks de features/*/queries.ts, que cachean e invalidan tras cada cambio.
+// App-wide data cache (TanStack Query). Components never call src/api/* directly:
+// they use the hooks in features/*/queries.ts, which cache and invalidate after each change.
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: { staleTime: 60_000, retry: 1 },

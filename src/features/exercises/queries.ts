@@ -4,18 +4,18 @@ import { deleteExerciseNote, listExerciseNotes, saveExerciseNote } from '@/api/n
 import { listExerciseHistory } from '@/api/workouts'
 import type { ExerciseNote } from '@/types'
 
-// Claves de caché: un sitio para todas, así invalidar es fácil (p. ej. al guardar un entreno → keys.history)
+// Cache keys: one place for all of them, so invalidating is easy (e.g. saving a workout → keys.history)
 export const exerciseKeys = {
   all: ['exercises'] as const,
   notes: (id: string) => ['notes', id] as const,
-  /** prefijo ['history'] = historial de todos los ejercicios (se invalida al guardar un entreno) */
+  /** ['history'] prefix = history of all exercises (invalidated when a workout is saved) */
   history: (id: string) => ['history', id] as const,
 }
 
-// El catálogo es estático: no caduca. Se precarga al arrancar (src/preload.ts)
+// The catalog is static: it never goes stale. Preloaded at startup (src/preload.ts)
 export const exercisesQuery = queryOptions({ queryKey: exerciseKeys.all, queryFn: listExercises, staleTime: Infinity })
 
-/** Lista completa (catálogo + custom). Suspende si no está precargada */
+/** Full list (catalog + custom). Suspends if not preloaded */
 export const useExercises = () => useSuspenseQuery(exercisesQuery).data
 
 export const useExercise = (id: string | undefined) => useExercises().find((e) => e.id === id)

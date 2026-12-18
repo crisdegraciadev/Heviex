@@ -2,7 +2,8 @@
 
 PWA personal de registro de entrenamientos para el iPhone 14 del usuario. Inspirada en las
 funcionalidades de Hevy, **no en su aspecto**: el estilo visual es propio (ver "Diseño").
-Toda la UI y el copy en español; comentarios de código en español.
+**Código en inglés** (identificadores, comentarios, títulos de tests, rutas URL, SQL); **la UI y el copy, en español**
+(textos visibles, `aria-label`, placeholders, mensajes de error que se muestran). Esta documentación sigue en español.
 
 ## Stack y comandos
 
@@ -27,7 +28,7 @@ Toda la UI y el copy en español; comentarios de código en español.
   `type(scope): summary` en imperativo y minúscula, sin punto final. Tipos: `feat`, `fix`, `refactor`, `style`,
   `chore`, `docs`, `perf`, `test`, `build`. Scope opcional por área: `exercises`, `workout`, `ui`, `pwa`, `api`…
   Ej.: `feat(exercises): add custom exercise creation`.
-- El código, comentarios y copy de la app siguen en español; solo los commits van en inglés.
+- Commits en inglés, como el código; solo el copy de la UI va en español.
 
 ## Arquitectura
 
@@ -140,8 +141,8 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 | Fila / miniatura de ejercicio | `ExerciseRow`, `ExerciseThumb`, `CustomBadge`, fotos animadas `ExercisePoses` |
 
 Navegación:
-- Los detalles son **páginas con ruta**, no hojas: p. ej. `/ejercicios/:id` (`pages/ExerciseDetail.tsx`, pestañas Resumen · Historial · Indicaciones;
-  la pestaña activa va en `?tab=`). Siguen dentro de `TabLayout`, y la pestaña de la barra sigue activa en las subpáginas.
+- Los detalles son **páginas con ruta**, no hojas: p. ej. `/exercises/:id` (`pages/ExerciseDetail.tsx`, pestañas Resumen · Historial · Indicaciones;
+  la pestaña activa va en `?tab=summary|history|instructions`). Siguen dentro de `TabLayout`, y la pestaña de la barra sigue activa en las subpáginas.
 - Una lista que abre detalles guarda su estado para el "volver": búsqueda y filtros en la URL (`useSearchParams`, con `replace`)
   y scroll + primer render parcial con `useRestoredList(clave, altoFila)` (`lib/useRestoredList.ts`): `saveScroll()` antes de
   navegar y pintar `results.slice(0, limit)`. El detalle hace `pageScroller()?.scrollTo(0, 0)` al entrar.
@@ -163,5 +164,5 @@ Reglas móviles:
 - Zonas seguras con `env(safe-area-inset-*)` (notch arriba, barra de inicio abajo); objetivos táctiles ≥ 44px.
 - Campos con letra ≥ 16px (`text-base`) o iOS hace zoom; `maximum-scale=1` ya está en `index.html`.
 - Barra de pestañas fija a todo el ancho (no flotante): `TabLayout` en `src/App.tsx`. El entreno activo
-  (`/entrenamiento/activo`) va a pantalla completa, sin barra.
+  (`/workout/active`) va a pantalla completa, sin barra.
 - Si shadcn no tiene un patrón móvil, se construye una vez como componente compartido en `src/components/`.

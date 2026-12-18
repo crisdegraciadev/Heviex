@@ -4,7 +4,7 @@ import type { Exercise } from '@/types'
 
 export type ExerciseFilters = { q: string; muscles: string[]; equipment: string[] }
 
-/** búsqueda por nombre o músculo (en español), sin tildes */
+/** search by name or muscle (in Spanish), ignoring accents */
 export const matchesQuery = (e: Exercise, query: string) =>
   normalize(`${e.name} ${e.primaryMuscles.map((m) => MUSCLES[m]).join(' ')}`).includes(normalize(query))
 

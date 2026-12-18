@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { pageScroller } from '@/components/Page'
 
-const REST_DELAY = 350 // > duración de la animación de navegación
+const REST_DELAY = 350 // > navigation animation duration
 
 /**
- * Para listas largas que abren detalles:
- * - `saveScroll()` antes de navegar; al volver, la lista recupera su posición.
- * - `limit`: el primer render solo pinta las filas visibles (montar ~900 filas cuesta ~300 ms en móvil
- *   y retrasaría la animación); el resto, tras la animación.
- * ponytail: si las listas crecen mucho más, virtualizar.
+ * For long lists that open details:
+ * - `saveScroll()` before navigating; on return, the list restores its position.
+ * - `limit`: the first render only paints visible rows (mounting ~900 rows takes ~300 ms on mobile
+ *   and would delay the animation); the rest, after the animation.
+ * ponytail: if lists grow much larger, virtualize.
  */
 export function useRestoredList(key: string, rowHeight: number) {
   const storageKey = `heviex.scroll.${key}`

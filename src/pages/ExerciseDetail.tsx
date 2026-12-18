@@ -11,7 +11,7 @@ import { useExercise } from '@/features/exercises/queries'
 import { useAppNavigate } from '@/lib/navigation'
 import { paths } from '@/routes'
 
-const DEFAULT_TAB = 'resumen'
+const DEFAULT_TAB = 'summary'
 
 export default function ExerciseDetail() {
   const { id } = useParams()
@@ -20,15 +20,15 @@ export default function ExerciseDetail() {
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') ?? DEFAULT_TAB
 
-  // Se llega desde una lista con scroll: empezar arriba
-  // Llaves a propósito: scrollTo devuelve una promesa en Chrome reciente y React la tomaría por la limpieza
+  // Arrives from a scrolled list: start at the top
+  // Braces on purpose: scrollTo returns a promise in recent Chrome and React would take it as the cleanup
   useEffect(() => {
     pageScroller()?.scrollTo(0, 0)
   }, [id])
 
   if (!exercise) return <Navigate to={paths.exercises} replace />
 
-  // Volver a donde venía (lista con sus filtros) o, si se abrió directo, al catálogo
+  // Go back to where it came from (list with its filters) or, if opened directly, to the catalog
   const back = () => nav.back(paths.exercises)
 
   return (
@@ -36,27 +36,27 @@ export default function ExerciseDetail() {
       <Page
         header={
           <PageHeader
-            className="pb-0" // las pestañas cierran la cabecera; el contenido va pegado a ellas
+            className="pb-0" // the tabs close the header; content sits right below them
             onBack={back}
             title={exercise.name}
             action={exercise.custom && <CustomBadge />}
           >
-            {/* a sangre: la línea y las pestañas van de borde a borde */}
+            {/* full bleed: the line and tabs go edge to edge */}
             <TabsList className="-mx-4 w-[calc(100%+2rem)]">
-              <TabsTrigger value="resumen">Resumen</TabsTrigger>
-              <TabsTrigger value="historial">Historial</TabsTrigger>
-              <TabsTrigger value="indicaciones">Indicaciones</TabsTrigger>
+              <TabsTrigger value="summary">Resumen</TabsTrigger>
+              <TabsTrigger value="history">Historial</TabsTrigger>
+              <TabsTrigger value="instructions">Indicaciones</TabsTrigger>
             </TabsList>
           </PageHeader>
         }
       >
-        <TabsContent value="resumen">
+        <TabsContent value="summary">
           <ExerciseSummary exercise={exercise} />
         </TabsContent>
-        <TabsContent value="historial">
+        <TabsContent value="history">
           <ExerciseHistory exerciseId={exercise.id} />
         </TabsContent>
-        <TabsContent value="indicaciones">
+        <TabsContent value="instructions">
           <ExerciseInstructions exercise={exercise} />
         </TabsContent>
       </Page>

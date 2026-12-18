@@ -7,7 +7,7 @@ import { useExerciseNoteMutations, useExerciseNotes } from '@/features/exercises
 import { formatDate, uid } from '@/lib/format'
 import type { ExerciseNote } from '@/types'
 
-// Notas personales del ejercicio: lista de filas; tocar una la edita en una hoja, "Añadir nota" crea otra
+// Personal notes for the exercise: list of rows; tapping one edits it in a sheet, "Añadir nota" creates another
 export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
   const notes = useExerciseNotes(exerciseId).data ?? []
   const { save, remove } = useExerciseNoteMutations(exerciseId)
@@ -24,7 +24,7 @@ export default function ExerciseNotes({ exerciseId }: { exerciseId: string }) {
   return (
     <>
       {notes.length > 0 ? (
-        // lista con chincheta como viñeta, sin separadores
+        // list with a pin as bullet, no separators
         <ul>
           {notes.map((n) => (
             <li key={n.id}>

@@ -3,9 +3,9 @@ import BottomSheet from '@/components/BottomSheet'
 import OptionGrid, { type OptionGroup } from '@/components/OptionGrid'
 import { Button } from '@/components/ui/button'
 
-// Filtro de selección múltiple: botón (con badge si hay filtros) → hoja con OptionGrid.
-// La selección es un borrador hasta pulsar "Mostrar N resultados"; cerrar deslizando la descarta.
-// Los filtros activos solo se ven entrando en la hoja (decisión de producto).
+// Multi-select filter: button (with badge if there are filters) → sheet with OptionGrid.
+// The selection is a draft until "Mostrar N resultados" is tapped; swiping it closed discards it.
+// Active filters are only visible inside the sheet (product decision).
 export default function FilterSheet({
   title,
   label,
@@ -15,12 +15,12 @@ export default function FilterSheet({
   countFor,
 }: {
   title: string
-  /** texto del botón, p. ej. "Equipo" */
+  /** button text, e.g. "Equipo" */
   label: string
   groups: OptionGroup[]
   value: string[]
   onChange: (value: string[]) => void
-  /** nº de resultados que daría el borrador */
+  /** number of results the draft would give */
   countFor: (draft: string[]) => number
 }) {
   const [open, setOpen] = useState(false)

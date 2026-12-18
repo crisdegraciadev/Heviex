@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
-// Navegación con animación (View Transitions nativas; sin soporte o con "reducir movimiento", navega sin más).
-// La dirección va en <html data-nav> y el CSS de index.css decide la animación.
+// Animated navigation (native View Transitions; without support or with "reduce motion", it just navigates).
+// The direction goes in <html data-nav> and the index.css CSS picks the animation.
 type Direction = 'forward' | 'back' | 'tab'
 
 let done: (() => void) | null = null
@@ -14,26 +14,26 @@ function withTransition(direction: Direction, go: () => void) {
     () =>
       new Promise<void>((resolve) => {
         done = resolve
-        setTimeout(resolve, 400) // por si la ruta no llega a cambiar
+        setTimeout(resolve, 400) // in case the route never changes
         go()
       }),
   )
 }
 
-/** Navegar siempre con esto: push (abrir detalle), back (volver), tab (cambiar de pestaña) */
+/** Always navigate with this: push (open detail), back (go back), tab (switch tab) */
 export function useAppNavigate() {
   const navigate = useNavigate()
   const { key } = useLocation()
   return {
     push: (to: string) => withTransition('forward', () => navigate(to)),
-    /** vuelve a la entrada anterior (conserva su estado); si se entró directo, va a `fallback` */
+    /** goes back to the previous entry (keeps its state); if entered directly, goes to `fallback` */
     back: (fallback: string) => withTransition('back', () => (key !== 'default' ? navigate(-1) : navigate(fallback))),
     tab: (to: string) => withTransition('tab', () => navigate(to)),
   }
 }
 
-// Va tras <Routes>: su efecto corre después de los de la página nueva (scroll incluido),
-// así la "foto" final de la transición ya está en su sitio
+// Goes after <Routes>: its effect runs after the new page's effects (scroll included),
+// so the final "snapshot" of the transition is already in place
 export function NavTransitionDone() {
   const { key } = useLocation()
   useEffect(() => {

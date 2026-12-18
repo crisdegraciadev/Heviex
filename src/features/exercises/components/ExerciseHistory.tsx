@@ -3,7 +3,7 @@ import { formatDate, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { WorkoutSet } from '@/types'
 
-// Mejor serie del entreno (se resalta en el acento): más peso y, a igual peso, más reps
+// Best set of the workout (highlighted in the accent): most weight and, at equal weight, most reps
 const bestIndex = (sets: WorkoutSet[]) =>
   sets.reduce((best, s, i) => {
     const b = sets[best]
@@ -13,7 +13,7 @@ const bestIndex = (sets: WorkoutSet[]) =>
 
 const cols = 'grid grid-cols-[1fr_3.5rem_3.5rem] items-baseline gap-x-3'
 
-// Pestaña "Historial": cada entreno con este ejercicio y sus series
+// "Historial" tab: each workout with this exercise and its sets
 export default function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
   const { data: entries } = useExerciseHistory(exerciseId)
 
@@ -26,7 +26,7 @@ export default function ExerciseHistory({ exerciseId }: { exerciseId: string }) 
       {entries.map(({ workout, sets }, n) => {
         const best = bestIndex(sets)
         return (
-          // línea de tiempo: punto en el acento por entreno, unidos por una línea vertical fina
+          // timeline: an accent dot per workout, joined by a thin vertical line
           <li key={workout.id} className="relative pb-8 pl-6 last:pb-0">
             <span aria-hidden className="bg-primary absolute top-[7px] left-0 size-2.5 rounded-full" />
             {n < entries.length - 1 && <span aria-hidden className="bg-border absolute top-6 -bottom-[3px] left-[4.5px] w-px" />}
@@ -39,7 +39,7 @@ export default function ExerciseHistory({ exerciseId }: { exerciseId: string }) 
                 <span className="text-center">Kg</span>
                 <span className="text-center">Reps</span>
               </div>
-              {/* filas alternas resaltadas, como una tabla */}
+              {/* alternating rows highlighted, like a table */}
               <div>
                 {sets.map((s, i) => (
                   <div

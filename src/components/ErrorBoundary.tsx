@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 
-// Si algo revienta al pintar, mejor un aviso con "Recargar" que la pantalla en negro
+// If rendering blows up, better a notice with "Recargar" than a black screen
 export default class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
 

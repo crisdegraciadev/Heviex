@@ -21,23 +21,23 @@ const TABS = [
   { to: paths.profile, label: 'Perfil', icon: User },
 ]
 
-// Barra de pestañas fija a todo el ancho; la activa lleva el acento y una píldora tenue tras el icono
+// Full-width fixed tab bar; the active tab gets the accent and a faint pill behind the icon
 function TabLayout() {
   const nav = useAppNavigate()
   return (
-    // pantalla fija: página arriba (con su propio scroll) y barra de pestañas abajo, sin position: fixed
+    // fixed screen: page on top (with its own scroll) and tab bar below, no position: fixed
     <div className="flex h-full flex-col">
       <main className="min-h-0 flex-1">
         <Outlet />
       </main>
-      {/* nombre propio en las transiciones: la barra no se anima con la página */}
+      {/* own name in transitions: the bar doesn't animate with the page */}
       <nav className="bg-nav shrink-0 border-t [view-transition-name:tabbar] pt-1.5 pb-[max(env(safe-area-inset-bottom),0.5rem)]">
         <ul className="mx-auto grid max-w-lg grid-cols-4">
           {TABS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
-                end={to === paths.home} // las subpáginas (p. ej. /ejercicios/:id) mantienen activa su pestaña
+                end={to === paths.home} // subpages (e.g. /exercises/:id) keep their tab active
                 onClick={(e) => {
                   e.preventDefault()
                   nav.tab(to)
@@ -66,11 +66,11 @@ function TabLayout() {
   )
 }
 
-// Rutas sin router ni proveedores: los tests las montan con MemoryRouter y su propia caché (src/test/render.tsx)
+// Routes without router or providers: tests mount them with MemoryRouter and their own cache (src/test/render.tsx)
 export function AppRoutes() {
   return (
     <>
-      {/* los datos clave llegan precargados (src/preload.ts): el fallback casi nunca se ve */}
+      {/* key data arrives preloaded (src/preload.ts): the fallback is almost never seen */}
       <Suspense fallback={null}>
         <Routes>
           <Route element={<TabLayout />}>
@@ -80,7 +80,7 @@ export function AppRoutes() {
             <Route path={paths.exercisePattern} element={<ExerciseDetail />} />
             <Route path={paths.profile} element={<Profile />} />
           </Route>
-          {/* Pantalla completa, sin barra: el entreno en curso */}
+          {/* Full screen, no bar: the workout in progress */}
           <Route path={paths.activeWorkout} element={<ActiveWorkout />} />
           <Route path="*" element={<Navigate to={paths.home} replace />} />
         </Routes>
@@ -94,7 +94,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        {/* basename: en GitHub Pages la app vive en /Heviex/ (vite.config.ts) */}
+        {/* basename: on GitHub Pages the app lives under /Heviex/ (vite.config.ts) */}
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <AppRoutes />
         </BrowserRouter>

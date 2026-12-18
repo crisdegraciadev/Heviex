@@ -1,7 +1,7 @@
 import type { ElementType, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-// Título de sección de la app: mono, mayúsculas, gris
+// App section title: mono, uppercase, gray
 export default function SectionLabel({
   as: Tag = 'h3',
   className,
