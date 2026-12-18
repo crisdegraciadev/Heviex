@@ -143,6 +143,7 @@ it('"Empezar entreno" starts a workout from the routine (and never overwrites on
   await routinesApi.saveRoutine(routine)
 
   const first = renderApp('/workout/routines/r1')
+  expect(await screen.findByRole('heading', { name: 'Estadísticas' })).toBeInTheDocument()
   expect(await screen.findByRole('heading', { name: 'Ejercicios' })).toBeInTheDocument()
   await first.user.click(screen.getByRole('button', { name: 'Empezar entreno' }))
   await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent('/workout/active'))

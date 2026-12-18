@@ -69,9 +69,8 @@ export default function RoutineDetail() {
         <Play className="fill-current" /> Empezar entreno
       </Button>
 
-      <div className="mt-section">
-        <RoutineProgress routineId={routine.id} />
-      </div>
+      <h2 className="text-heading mt-section mb-group">Estadísticas</h2>
+      <RoutineProgress routineId={routine.id} />
 
       {/* section title: bigger than the mono table headers so the hierarchy reads */}
       <h2 className="text-heading mt-section mb-group">Ejercicios</h2>
