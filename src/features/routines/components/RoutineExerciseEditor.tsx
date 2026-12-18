@@ -1,14 +1,16 @@
+import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import ExerciseThumb from '@/features/exercises/components/ExerciseThumb'
 import { useExercises } from '@/features/exercises/queries'
-import { nextSet, type DraftExercise, type DraftSet } from '@/features/routines/draft'
+import SetSheet from '@/features/routines/components/SetSheet'
+import { nextSet, setLabels, type DraftExercise, type DraftSet } from '@/features/routines/draft'
 import { cn } from '@/lib/utils'
 
-const cols = 'grid grid-cols-[2.5rem_1fr_1fr_2.75rem] items-center gap-x-2'
-// compact table field: ≥16px font or iOS zooms in
+const cols = 'grid grid-cols-[2.75rem_1fr_1fr] items-center gap-x-row'
+// compact table field: ≥16px font or iOS zooms in; the "—" placeholder hides on focus (the centered caret would sit on it)
 const cell =
-  'bg-muted h-10 w-full rounded-md text-center font-mono text-base tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
+  'bg-muted h-11 w-full rounded-md focus:placeholder:text-transparent text-center font-mono text-base tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring/50'
 
 // One routine exercise in the editor: its sets with kg and reps fields
 export default function RoutineExerciseEditor({
@@ -24,10 +26,15 @@ export default function RoutineExerciseEditor({
   const name = exercise?.name ?? 'Ejercicio'
   const setSets = (sets: DraftSet[]) => onChange({ ...value, sets })
   const update = (i: number, patch: Partial<DraftSet>) => setSets(value.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)))
+  const labels = setLabels(value.sets)
+  // set whose sheet is open (kept while it closes, so the selected type doesn't flash)
+  const [editing, setEditing] = useState(0)
+  const [open, setOpen] = useState(false)
+  const setTitle = (i: number) => (labels[i] === 'A' ? 'Serie de aproximación' : `Serie ${labels[i]}`)
 
   return (
     <section aria-label={name}>
-      <div className="mb-3 flex items-center gap-3">
+      <div className="mb-group flex items-center gap-group">
         {exercise && <ExerciseThumb exercise={exercise} />}
         <h3 className="text-heading min-w-0 flex-1 truncate">{name}</h3>
         <Button variant="ghost" size="icon-lg" aria-label={`Quitar ${name}`} onClick={onRemove}>
@@ -40,10 +47,19 @@ export default function RoutineExerciseEditor({
         <span className="text-center">Kg</span>
         <span className="text-center">Reps</span>
       </div>
-      <div className="space-y-1.5">
+      <div className="space-y-row">
         {value.sets.map((s, i) => (
           <div key={s.id} className={cols}>
-            <span className="text-muted-foreground text-center font-mono text-body">{i + 1}</span>
+            {/* the number opens the set's sheet: type (normal / approach) and delete */}
+            <Button
+              variant="outline"
+              size="icon-lg"
+              aria-label={`${setTitle(i)}: cambiar tipo o eliminar`}
+              className={cn('font-mono text-body font-bold', labels[i] === 'A' ? 'text-primary' : 'text-muted-foreground')}
+              onClick={() => (setEditing(i), setOpen(true))}
+            >
+              {labels[i]}
+            </Button>
             <input
               className={cell}
               inputMode="decimal"
@@ -60,27 +76,26 @@ export default function RoutineExerciseEditor({
               value={s.reps}
               onChange={(e) => update(i, { reps: e.target.value.replace(/\D/g, '') })}
             />
-            <Button
-              variant="ghost"
-              size="icon-lg"
-              className="text-muted-foreground"
-              aria-label={`Quitar serie ${i + 1}`}
-              disabled={value.sets.length === 1}
-              onClick={() => setSets(value.sets.filter((_, j) => j !== i))}
-            >
-              <X className="size-4" />
-            </Button>
           </div>
         ))}
       </div>
-      <Button
-        variant="ghost"
-        size="lg"
-        className="text-primary mt-1.5 w-full"
-        onClick={() => setSets([...value.sets, nextSet(value.sets)])}
-      >
+      <Button variant="outline" size="lg" className="mt-row w-full" onClick={() => setSets([...value.sets, nextSet(value.sets)])}>
         <Plus /> Añadir serie
       </Button>
+      <SetSheet
+        open={open}
+        onOpenChange={setOpen}
+        warmup={!!value.sets[editing]?.warmup}
+        onType={(warmup) => {
+          const { warmup: _, ...set } = value.sets[editing]
+          setSets(value.sets.map((s, j) => (j === editing ? (warmup ? { ...set, warmup: true } : set) : s)))
+          setOpen(false)
+        }}
+        onDelete={() => {
+          setSets(value.sets.filter((_, j) => j !== editing))
+          setOpen(false)
+        }}
+      />
     </section>
   )
 }

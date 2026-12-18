@@ -33,7 +33,8 @@ export type ExerciseNote = {
 }
 
 /** Routine: a template of exercises with target sets (kg/reps optional) */
-export type RoutineSet = { id: string; weight: number | null; reps: number | null }
+/** warmup: approach set ("aproximación"), shown as A and not counted in the numbering */
+export type RoutineSet = { id: string; weight: number | null; reps: number | null; warmup?: true }
 
 export type RoutineExercise = { id: string; exerciseId: string; sets: RoutineSet[] }
 

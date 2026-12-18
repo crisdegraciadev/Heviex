@@ -132,6 +132,23 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
   | `text-micro` | 10 mono | barra de pestañas, cabeceras de tabla, badges |
   Los mono van en mayúsculas (`font-mono … uppercase`) y ya llevan su tracking. Un tamaño nuevo se añade a la escala
   **y** a `createCn` en `src/lib/utils.ts` (si no, tailwind-merge lo toma por color y lo borra al combinarlo con `text-primary`).
+- **Escala de espaciado** (tokens en `src/index.css`, registrados en `cn`): todo espaciado de maquetación (márgenes, `gap`,
+  `space-*`, padding de página/sección) usa **solo** estos nombres, elegidos por **intención**, no por el número más cercano.
+  No usar `gap-3`, `mt-5`, `space-y-7`… sueltos:
+  | Token | px | Intención |
+  |---|---|---|
+  | `stack` | 4 | líneas de un mismo bloque de texto (nombre ↔ meta, título ↔ fecha) |
+  | `row` | 8 | hermanos: filas de series, opciones, botones juntos, rejilla de filtros, botón justo tras una lista de filas |
+  | `group` | 12 | un elemento ↔ su contenido: miniatura ↔ texto, título de bloque ↔ su tabla, etiqueta ↔ campo, padding vertical de fila (`py-group`) |
+  | `gutter` | 16 | margen lateral de página y de hoja (`px-gutter`) |
+  | `section` | 24 | cabecera ↔ contenido (`pt-section`), entre secciones, vacíos, final de página (`pb-section`), acción suelta al final |
+  | `block` | 32 | entre bloques grandes repetidos: ejercicios de una rutina, entrenos del historial |
+  Exentos: el interior de primitivas (`ui/*`, padding de campos y botones, celdas de tabla, badges), ajustes ópticos de 1–2 px
+  (`-ml-3` del botón volver, offsets de la línea de tiempo), tamaños (`h-11`, `size-*`) y las zonas seguras.
+  Un espaciado nuevo se añade a la escala **y** al `theme.spacing` de `createCn` en `src/lib/utils.ts`.
+- **Patrones estandarizados**: antes de inventar un estilo, buscar el token o componente que ya lo resuelve (tipografía, espaciado,
+  variantes de botón, `Page`/`PageHeader`, `BottomSheet`…). Si un patrón nuevo se repite, se convierte en token o componente
+  compartido y se documenta aquí en el mismo cambio.
 - `cn` siempre desde `@/lib/utils`. Al añadir un componente de shadcn, cambiar su `import { cn } from "cn"` por ese.
 - Radios bajos (el usuario no quiere esquinas muy redondeadas): `rounded-lg` 10px campos y botones, `rounded-md` 8px miniaturas,
   `rounded-sm` etiquetas. Sin cápsulas salvo el círculo del icono en `OptionGrid`.
@@ -144,19 +161,19 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 |---|---|
 | Campo de texto | `Input` (`ui/input.tsx`; `fieldClass` = aspecto común de todo campo: h-11, rounded-lg, bg-muted, sin borde) |
 | Buscador | `SearchInput` (prompt `>` en el acento) |
-| Botón grande / táctil | `Button size="lg"` o `size="icon-lg"` (44px) |
+| Botón grande / táctil | `Button size="lg"` o `size="icon-lg"` (44px). Botones con texto siempre con fondo: acción principal `default`, secundaria `secondary`, ligera `outline` (p. ej. nº de serie y "Añadir serie" en el editor de rutinas), borrar `destructive`; **`ghost` solo para iconos** (volver, editar, quitar) |
 | Acción con acento suave (crear, filtro activo) | `Button variant="tint"` |
 | Pantalla (toda página) | `Page header={<PageHeader…/>}`: cabecera fija y solo el contenido con scroll; el documento no hace scroll (`pageScroller()` para leer/mover el scroll) |
 | Cabecera de página | `PageHeader` (`title`, `eyebrow` en mono, `action` a la derecha, hijos = buscador/filtros/pestañas; con `onBack` es subpágina: botón volver y título más pequeño) |
 | Título de sección | `SectionLabel` (mono, mayúsculas, gris) |
 | Pestañas dentro de una página | `Tabs`/`TabsList`/`TabsTrigger` de `ui/tabs.tsx` (variante `line` por defecto, ya con el estilo de la app); el `TabsList` va como hijo de `PageHeader` |
 | Texto largo | `Textarea` (mismo aspecto que `Input`) |
-| Hoja desde abajo | `BottomSheet` (shadcn Drawer/vaul; `tall`, `header`, `footer` fijo) |
+| Hoja desde abajo | `BottomSheet` (shadcn Drawer/vaul; `tall`, `header`, `footer` fijo). En el `footer`, botones con fondo (`default`/`secondary`/`destructive`), **nunca `ghost`**. Opciones dentro de una hoja sin separadores: filas espaciadas y la elegida con `bg-primary/10` |
 | Buscar en la biblioteca | `ExerciseSearch` (buscador + filtros Equipo/Músculos, `ExerciseFilters`): página Ejercicios (en la URL) y `ExercisePickerSheet` (en estado) |
 | Filtro | `FilterSheet`: botón con badge del nº activo → hoja con `OptionGrid`, borrador + "Eliminar filtros"/"Mostrar N resultados". Los filtros activos **no** se listan fuera de la hoja |
 | Elegir entre opciones con icono | `OptionGrid` (simple o múltiple, lo decide `onToggle`); grupos en `features/exercises/components/exerciseOptions.tsx` |
 | Historial de series | `ExerciseHistory`: línea de tiempo (punto `bg-primary` + línea vertical) por entreno; tabla SERIE · KG · REPS con filas pares en `bg-muted`, mejor serie en el acento |
-| Rutinas | `features/routines/`: `RoutineRow` (lista), `RoutineSets` (series SERIE · KG · REPS de solo lectura), `RoutineExerciseEditor` (campos kg/reps), `ExercisePickerSheet` (elegir ejercicio del catálogo); edición con `draft.ts` (kg/reps como texto, `parseAmount`) |
+| Rutinas | `features/routines/`: `RoutineRow` (lista), `RoutineSets` (series SERIE · KG · REPS de solo lectura), `RoutineExerciseEditor` (campos kg/reps; el nº de serie es un botón → `SetSheet`: normal / aproximación "A" / eliminar; `setLabels` numera sin contar las A), `ExercisePickerSheet` (elegir ejercicio del catálogo); edición con `draft.ts` (kg/reps como texto, `parseAmount`) |
 | Fila / miniatura de ejercicio | `ExerciseRow`, `ExerciseThumb`, `CustomBadge`, fotos animadas `ExercisePoses` |
 
 Navegación:

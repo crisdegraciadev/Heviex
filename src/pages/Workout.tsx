@@ -27,10 +27,10 @@ export default function Workout() {
       }
     >
       {routines && (
-        <section className="pt-2 pb-6">
+        <section className="pt-section pb-section">
           <SectionLabel>Mis rutinas · {routines.length}</SectionLabel>
           {routines.length ? (
-            <ul className="mt-2 border-t">
+            <ul className="border-t">
               {routines.map((r) => (
                 <li key={r.id}>
                   <RoutineRow routine={r} onClick={() => nav.push(paths.routine(r.id))} />
@@ -38,7 +38,7 @@ export default function Workout() {
               ))}
             </ul>
           ) : (
-            <div className="space-y-3 pt-3">
+            <div className="space-y-group">
               <p className="text-muted-foreground text-small">Aún no tienes rutinas. Crea una con los ejercicios que sueles hacer.</p>
               <Button variant="tint" size="lg" className="w-full" onClick={create}>
                 <Plus /> Crear rutina

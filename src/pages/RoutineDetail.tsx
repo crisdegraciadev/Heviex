@@ -50,7 +50,7 @@ export default function RoutineDetail() {
       }
     >
       {routine.exercises.length ? (
-        <ul className="space-y-7 pt-3">
+        <ul className="space-y-block pt-section">
           {routine.exercises.map((re) => {
             const exercise = exercises.find((e) => e.id === re.exerciseId)
             return (
@@ -58,7 +58,7 @@ export default function RoutineDetail() {
                 {exercise && (
                   <button
                     type="button"
-                    className="mb-3 flex w-full items-center gap-3 text-left"
+                    className="mb-group flex w-full items-center gap-group text-left"
                     onClick={() => nav.push(paths.exercise(exercise.id))}
                   >
                     <ExerciseThumb exercise={exercise} />
@@ -71,10 +71,10 @@ export default function RoutineDetail() {
           })}
         </ul>
       ) : (
-        <p className="text-muted-foreground pt-6 text-small">Esta rutina no tiene ejercicios. Edítala para añadirlos.</p>
+        <p className="text-muted-foreground pt-section text-small">Esta rutina no tiene ejercicios. Edítala para añadirlos.</p>
       )}
 
-      <Button variant="ghost" size="lg" className="text-destructive mt-8 mb-6 w-full" onClick={() => setConfirming(true)}>
+      <Button variant="ghost" size="lg" className="text-destructive mt-section mb-section w-full" onClick={() => setConfirming(true)}>
         Eliminar rutina
       </Button>
       <BottomSheet

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fromDraft, nextSet, parseAmount, toDraft } from '@/features/routines/draft'
+import { fromDraft, nextSet, parseAmount, setLabels, toDraft } from '@/features/routines/draft'
 import type { Routine } from '@/types'
 
 describe('routine draft', () => {
@@ -15,20 +15,34 @@ describe('routine draft', () => {
       id: 'r1',
       name: 'Pierna',
       createdAt: '2026-01-01',
-      exercises: [{ id: 'x', exerciseId: 'Barbell_Squat', sets: [{ id: 's1', weight: 62.5, reps: 8 }, { id: 's2', weight: null, reps: null }] }],
+      exercises: [
+        {
+          id: 'x',
+          exerciseId: 'Barbell_Squat',
+          sets: [
+            { id: 's0', weight: 20, reps: 10, warmup: true },
+            { id: 's1', weight: 62.5, reps: 8 },
+            { id: 's2', weight: null, reps: null },
+          ],
+        },
+      ],
     }
     const draft = toDraft(routine)
     expect(draft.exercises[0].sets.map((s) => [s.weight, s.reps])).toEqual([
+      ['20', '10'],
       ['62,5', '8'],
       ['', ''],
     ])
     expect(fromDraft(draft, routine)).toEqual(routine)
   })
 
-  it('a new set copies the previous one', () => {
-    const s = nextSet([{ id: 'a', weight: '60', reps: '10' }])
-    expect(s).toMatchObject({ weight: '60', reps: '10' })
+  it('a new set copies the previous kg/reps but is always a normal set', () => {
+    const s = nextSet([{ id: 'a', weight: '60', reps: '10', warmup: true }])
+    expect(s).toEqual({ id: expect.any(String), weight: '60', reps: '10' })
     expect(s.id).not.toBe('a')
     expect(nextSet([])).toMatchObject({ weight: '', reps: '' })
+  })
+  it('labels approach sets A and numbers only the normal ones', () => {
+    expect(setLabels([{ warmup: true }, {}, { warmup: true }, {}])).toEqual(['A', '1', 'A', '2'])
   })
 })

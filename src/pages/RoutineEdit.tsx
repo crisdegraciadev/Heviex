@@ -58,16 +58,19 @@ function Editor({ routine }: { routine?: Routine }) {
         </PageHeader>
       }
     >
-      <div className="space-y-8 pt-3 pb-6">
-        {draft.exercises.map((ex, i) => (
-          <RoutineExerciseEditor
-            key={ex.id}
-            value={ex}
-            onChange={(next) => setDraft({ ...draft, exercises: draft.exercises.map((e, j) => (j === i ? next : e)) })}
-            onRemove={() => setDraft({ ...draft, exercises: draft.exercises.filter((_, j) => j !== i) })}
-          />
-        ))}
-        <Button variant="tint" size="lg" className="w-full" onClick={() => setPicking(true)}>
+      <div className="space-y-section pt-section pb-section">
+        {/* `block` between exercises; "Añadir ejercicio" at `section` from the last one */}
+        <div className="space-y-block empty:hidden">
+          {draft.exercises.map((ex, i) => (
+            <RoutineExerciseEditor
+              key={ex.id}
+              value={ex}
+              onChange={(next) => setDraft({ ...draft, exercises: draft.exercises.map((e, j) => (j === i ? next : e)) })}
+              onRemove={() => setDraft({ ...draft, exercises: draft.exercises.filter((_, j) => j !== i) })}
+            />
+          ))}
+        </div>
+        <Button size="lg" className="w-full" onClick={() => setPicking(true)}>
           <Plus /> Añadir ejercicio
         </Button>
         {save.error && (

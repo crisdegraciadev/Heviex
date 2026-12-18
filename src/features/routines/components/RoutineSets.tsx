@@ -1,8 +1,9 @@
+import { setLabels } from '@/features/routines/draft'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { RoutineSet } from '@/types'
 
-const setCols = 'grid grid-cols-[1fr_4.5rem_4.5rem] items-center gap-x-3'
+const setCols = 'grid grid-cols-[1fr_4.5rem_4.5rem] items-center gap-x-group'
 
 /** SERIE · KG · REPS header */
 function SetsHeader({ className }: { className?: string }) {
@@ -17,6 +18,7 @@ function SetsHeader({ className }: { className?: string }) {
 
 // Read-only target sets, as a table with alternating rows (same look as the exercise history)
 export default function RoutineSets({ sets }: { sets: RoutineSet[] }) {
+  const labels = setLabels(sets)
   return (
     <div>
       <SetsHeader />
@@ -24,7 +26,7 @@ export default function RoutineSets({ sets }: { sets: RoutineSet[] }) {
       <div>
         {sets.map((s, i) => (
           <div key={s.id} className={cn(setCols, 'even:bg-muted rounded-md px-3 py-1.5 font-mono text-body tabular-nums')}>
-            <span className="text-muted-foreground">{i + 1}</span>
+            <span className={labels[i] === 'A' ? 'text-primary font-bold' : 'text-muted-foreground'}>{labels[i]}</span>
             <span className="text-center">{s.weight == null ? '—' : formatNumber(s.weight)}</span>
             <span className="text-center">{s.reps ?? '—'}</span>
           </div>

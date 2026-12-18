@@ -37,7 +37,7 @@ export default function ExercisePickerSheet({
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground py-6 text-center text-small">Sin resultados.</p>
+        <p className="text-muted-foreground py-section text-center text-small">Sin resultados.</p>
       )}
     </BottomSheet>
   )

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { renderApp } from '@/test/render'
 
 it('create, view, edit and delete a routine', async () => {
@@ -36,10 +36,23 @@ it('create, view, edit and delete a routine', async () => {
   const name = await screen.findByRole('textbox', { name: 'Nombre de la rutina' })
   await user.clear(name)
   await user.type(name, 'Torso A')
-  await user.click(screen.getByRole('button', { name: 'Quitar serie 2' }))
+  // the set number opens its sheet: mark the 1st as approach (A) and delete the 2nd
+  await user.click(screen.getByRole('button', { name: /^Serie 1:/ }))
+  await user.click(
+    within(await screen.findByRole('dialog', { name: 'Selecciona el tipo de serie' })).getByRole('button', {
+      name: /Serie de aproximación/,
+    }),
+  )
+  expect(await screen.findByRole('button', { name: /^Serie de aproximación:/ })).toHaveTextContent('A')
+  await user.click(screen.getByRole('button', { name: /^Serie 1:/ })) // the old 2nd, now numbered 1
+  await user.click(
+    within(await screen.findByRole('dialog', { name: 'Selecciona el tipo de serie' })).getByRole('button', { name: 'Eliminar serie' }),
+  )
+  await waitFor(() => expect(screen.queryByRole('button', { name: /^Serie 1:/ })).not.toBeInTheDocument())
   await user.click(screen.getByRole('button', { name: 'Guardar' }))
   expect(await screen.findByRole('heading', { name: 'Torso A' })).toBeInTheDocument()
   expect(screen.getAllByText('62,5')).toHaveLength(1)
+  expect(screen.getByText('A')).toBeInTheDocument() // approach set label in the detail
 
   // delete (with confirmation)
   await user.click(screen.getByRole('button', { name: 'Eliminar rutina' }))

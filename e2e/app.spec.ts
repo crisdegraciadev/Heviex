@@ -101,3 +101,14 @@ test('new note: the textarea does not grow and the footer drops the safe-area ma
   expect(await note.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
   expect(await footer.evaluate((el) => getComputedStyle(el).paddingBottom)).toBe('12px')
 })
+
+test('routine editor: the "—" placeholder of kg/reps hides on focus', async ({ page }) => {
+  await page.goto('/workout/routines/new')
+  await page.getByRole('button', { name: 'Añadir ejercicio' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^3\/4 Sit-Up/ }).click()
+  const kg = page.getByRole('textbox', { name: 'Kg serie 1' })
+  const placeholder = () => kg.evaluate((el) => getComputedStyle(el, '::placeholder').color)
+  expect(await placeholder()).not.toBe('rgba(0, 0, 0, 0)')
+  await kg.focus()
+  expect(await placeholder()).toBe('rgba(0, 0, 0, 0)')
+})
