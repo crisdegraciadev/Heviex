@@ -3,14 +3,12 @@ import { useSearchParams } from 'react-router'
 import { Plus } from 'lucide-react'
 import CreateExerciseSheet from '@/features/exercises/components/CreateExerciseSheet'
 import ExerciseRow from '@/features/exercises/components/ExerciseRow'
-import FilterSheet from '@/components/FilterSheet'
+import ExerciseSearch from '@/features/exercises/components/ExerciseSearch'
 import Page from '@/components/Page'
 import PageHeader from '@/components/PageHeader'
-import SearchInput from '@/components/SearchInput'
-import { EQUIPMENT_OPTION_GROUPS, MUSCLE_OPTION_GROUPS } from '@/features/exercises/components/exerciseOptions'
 import { Button } from '@/components/ui/button'
 import { useExercises } from '@/features/exercises/queries'
-import { matchesFilters, type ExerciseFilters } from '@/features/exercises/search'
+import { matchesFilters } from '@/features/exercises/search'
 import { useAppNavigate } from '@/lib/navigation'
 import { useRestoredList } from '@/lib/useRestoredList'
 import { paths } from '@/routes'
@@ -45,7 +43,6 @@ export default function Exercises() {
   }
 
   const filters = { q, muscles, equipment }
-  const count = (f: ExerciseFilters) => exercises.filter((e) => matchesFilters(e, f)).length
   const results = exercises.filter((e) => matchesFilters(e, filters))
 
   return (
@@ -64,25 +61,15 @@ export default function Exercises() {
             </Button>
           }
         >
-          <SearchInput placeholder="Buscar ejercicio" value={q} onChange={(e) => setParam('q', [e.target.value])} />
-          <div className="grid grid-cols-2 gap-2.5">
-            <FilterSheet
-              title="Equipamiento"
-              label="Equipo"
-              groups={EQUIPMENT_OPTION_GROUPS}
-              value={equipment}
-              onChange={(v) => setParam('e', v)}
-              countFor={(draft) => count({ ...filters, equipment: draft })}
-            />
-            <FilterSheet
-              title="Grupo muscular"
-              label="Músculos"
-              groups={MUSCLE_OPTION_GROUPS}
-              value={muscles}
-              onChange={(v) => setParam('m', v)}
-              countFor={(draft) => count({ ...filters, muscles: draft })}
-            />
-          </div>
+          <ExerciseSearch
+            exercises={exercises}
+            value={filters}
+            onChange={(next) => {
+              if (next.q !== q) setParam('q', [next.q])
+              if (next.muscles !== muscles) setParam('m', next.muscles)
+              if (next.equipment !== equipment) setParam('e', next.equipment)
+            }}
+          />
         </PageHeader>
       }
     >

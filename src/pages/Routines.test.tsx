@@ -51,3 +51,20 @@ it('an unknown routine goes back to the list', async () => {
   renderApp('/workout/routines/missing')
   expect(await screen.findByRole('heading', { name: 'Entrenamiento' })).toBeInTheDocument()
 })
+
+it('the exercise picker filters by equipment and muscle like the Exercises page', async () => {
+  const { user } = renderApp('/workout/routines/new')
+  await user.click(await screen.findByRole('button', { name: 'Añadir ejercicio' }))
+  const picker = await screen.findByRole('dialog', { name: 'Añadir ejercicio' })
+  await user.click(within(picker).getByRole('button', { name: /Equipo/ }))
+  await user.click(screen.getByRole('button', { name: /Barra$/ }))
+  await user.click(screen.getByRole('button', { name: 'Mostrar 2 resultados' }))
+  await user.click(within(picker).getByRole('button', { name: /Músculos/ }))
+  await user.click(screen.getByRole('button', { name: /^Pecho$/ }))
+  await user.click(screen.getByRole('button', { name: 'Mostrar 1 resultado' }))
+
+  const rows = within(picker).getAllByRole('button', { name: /Bench|Squat|Crunch|Curl/ })
+  expect(rows.map((r) => r.textContent)).toEqual([expect.stringContaining('Bench Press')])
+  await user.click(rows[0])
+  expect(await screen.findByRole('region', { name: 'Bench Press' })).toBeInTheDocument()
+})

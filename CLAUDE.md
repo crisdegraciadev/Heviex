@@ -152,6 +152,7 @@ Para cambios de diseño grandes, proponer primero en ese lienzo y luego implemen
 | Pestañas dentro de una página | `Tabs`/`TabsList`/`TabsTrigger` de `ui/tabs.tsx` (variante `line` por defecto, ya con el estilo de la app); el `TabsList` va como hijo de `PageHeader` |
 | Texto largo | `Textarea` (mismo aspecto que `Input`) |
 | Hoja desde abajo | `BottomSheet` (shadcn Drawer/vaul; `tall`, `header`, `footer` fijo) |
+| Buscar en la biblioteca | `ExerciseSearch` (buscador + filtros Equipo/Músculos, `ExerciseFilters`): página Ejercicios (en la URL) y `ExercisePickerSheet` (en estado) |
 | Filtro | `FilterSheet`: botón con badge del nº activo → hoja con `OptionGrid`, borrador + "Eliminar filtros"/"Mostrar N resultados". Los filtros activos **no** se listan fuera de la hoja |
 | Elegir entre opciones con icono | `OptionGrid` (simple o múltiple, lo decide `onToggle`); grupos en `features/exercises/components/exerciseOptions.tsx` |
 | Historial de series | `ExerciseHistory`: línea de tiempo (punto `bg-primary` + línea vertical) por entreno; tabla SERIE · KG · REPS con filas pares en `bg-muted`, mejor serie en el acento |

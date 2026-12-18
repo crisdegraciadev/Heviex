@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import BottomSheet from '@/components/BottomSheet'
-import SearchInput from '@/components/SearchInput'
 import ExerciseRow from '@/features/exercises/components/ExerciseRow'
+import ExerciseSearch from '@/features/exercises/components/ExerciseSearch'
 import { useExercises } from '@/features/exercises/queries'
-import { matchesQuery } from '@/features/exercises/search'
+import { matchesFilters, type ExerciseFilters } from '@/features/exercises/search'
 
-// Pick an exercise from the library (catalog + custom) by searching by name or muscle
+const NO_FILTERS: ExerciseFilters = { q: '', muscles: [], equipment: [] }
+
+// Pick an exercise from the library (catalog + custom): same search and filters as the Exercises page
 export default function ExercisePickerSheet({
   open,
   onOpenChange,
@@ -16,26 +18,26 @@ export default function ExercisePickerSheet({
   onPick: (exerciseId: string) => void
 }) {
   const exercises = useExercises()
-  const [q, setQ] = useState('')
-  const results = exercises.filter((e) => matchesQuery(e, q))
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const results = exercises.filter((e) => matchesFilters(e, filters))
   return (
     <BottomSheet
       open={open}
-      onOpenChange={(o) => (onOpenChange(o), o || setQ(''))}
+      onOpenChange={(o) => (onOpenChange(o), o || setFilters(NO_FILTERS))}
       title="Añadir ejercicio"
       tall
-      header={<SearchInput placeholder="Buscar ejercicio" aria-label="Buscar ejercicio" value={q} onChange={(e) => setQ(e.target.value)} />}
+      header={<ExerciseSearch exercises={exercises} value={filters} onChange={setFilters} />}
     >
       {results.length ? (
         <ul className="border-t">
           {results.map((e) => (
             <li key={e.id} className="[contain-intrinsic-size:auto_77px] [content-visibility:auto]">
-              <ExerciseRow exercise={e} onClick={() => (onPick(e.id), setQ(''))} />
+              <ExerciseRow exercise={e} onClick={() => (onPick(e.id), setFilters(NO_FILTERS))} />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground py-6 text-center text-small">Ningún ejercicio coincide con «{q}».</p>
+        <p className="text-muted-foreground py-6 text-center text-small">Sin resultados.</p>
       )}
     </BottomSheet>
   )
