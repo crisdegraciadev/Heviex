@@ -10,7 +10,8 @@ it('create, view, edit and delete a routine', async () => {
 
   // create: name + exercise from the library with 2 sets (the 2nd copies the 1st)
   await user.click(screen.getAllByRole('button', { name: 'Crear rutina' })[0]) // header (+); the empty state has another one
-  expect(screen.getByTestId('url')).toHaveTextContent('/workout/routines/new')
+  // router navigations are transitions: on a slow CI they may commit after the click resolves
+  await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent('/workout/routines/new'))
   const save = screen.getByRole('button', { name: 'Guardar' })
   expect(save).toBeDisabled()
   await user.type(screen.getByRole('textbox', { name: 'Nombre de la rutina' }), 'Torso')
@@ -25,7 +26,7 @@ it('create, view, edit and delete a routine', async () => {
 
   // list
   expect(await screen.findByRole('button', { name: /Torso/ })).toHaveTextContent('1 ejercicio · 2 series')
-  expect(screen.getByTestId('url')).toHaveTextContent(/^\/workout$/)
+  await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent(/^\/workout$/))
   expect(screen.getByText(/Mis rutinas ·/)).toHaveTextContent('Mis rutinas · 1 rutina')
 
   // detail
@@ -91,7 +92,7 @@ it('a failed save shows the error as a toast and stays in the editor', async () 
   await user.type(await screen.findByRole('textbox', { name: 'Nombre de la rutina' }), 'Torso')
   await user.click(screen.getByRole('button', { name: 'Guardar' }))
   expect(await screen.findByText('Sin conexión')).toBeInTheDocument()
-  expect(screen.getByTestId('url')).toHaveTextContent('/workout/routines/new')
+  await waitFor(() => expect(screen.getByTestId('url')).toHaveTextContent('/workout/routines/new'))
 })
 
 it('searches routines by name, ignoring accents, and keeps the search in the URL', async () => {
